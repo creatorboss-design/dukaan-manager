@@ -36,7 +36,7 @@ function StatCard({ icon: Icon, label, value, accentBg, accentText, to, pulse })
         )}
       </div>
       <div className="min-w-0">
-        <p className="text-[11px] text-[#7B7296] font-semibold truncate">{label}</p>
+        <p className="text-[11px] text-[#7B7296] font-semibold leading-tight">{label}</p>
         <p className="text-2xl font-display font-extrabold text-[#1F124C] tabular-nums leading-tight mt-0.5">
           {value}
         </p>
@@ -199,7 +199,7 @@ export default function Dashboard() {
           />
           <StatCard
             icon={Clock}
-            label="Ready to Pickup"
+            label="Ready Jobs"
             value={stats.readyJobs}
             accentBg="bg-emerald-50"
             accentText="text-emerald-600"

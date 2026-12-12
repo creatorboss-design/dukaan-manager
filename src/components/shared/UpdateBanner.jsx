@@ -60,7 +60,7 @@ export default function UpdateBanner() {
 
   return (
     <>
-      <div className="sticky top-0 left-0 right-0 z-50 bg-[#1F124C] text-white px-4 py-2.5 flex items-center justify-between shadow-md border-b border-white/10 safe-area-pt">
+      <div className="relative z-50 bg-[#1F124C] text-white px-4 py-2.5 flex items-center justify-between shadow-md border-b border-white/10 safe-area-pt">
         <button
           onClick={() => setModalOpen(true)}
           className="flex items-center gap-2 text-xs sm:text-sm font-semibold flex-1 text-left max-w-2xl mx-auto"

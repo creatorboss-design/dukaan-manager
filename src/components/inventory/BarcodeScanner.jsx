@@ -1,10 +1,14 @@
 import { useEffect, useRef } from "react";
+import { createPortal } from "react-dom";
 import { Html5QrcodeScanner } from "html5-qrcode";
 
 export default function BarcodeScanner({ onScan, onClose }) {
   const scannerRef = useRef(null);
 
   useEffect(() => {
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+
     const scanner = new Html5QrcodeScanner(
       "barcode-scanner-region",
       { fps: 10, qrbox: { width: 250, height: 150 } },
@@ -23,17 +27,26 @@ export default function BarcodeScanner({ onScan, onClose }) {
     );
 
     return () => {
+      document.body.style.overflow = prevOverflow;
       scannerRef.current?.clear().catch(() => {});
     };
   }, [onScan]);
 
-  return (
-    <div className="fixed inset-0 bg-[#1F124C]/75 backdrop-blur-sm z-50 flex flex-col items-center justify-center p-4">
-      <div className="bg-[#EAE3FF] rounded-[2rem] overflow-hidden w-full max-w-sm shadow-2xl border border-white/50">
-        <div className="px-5 py-4">
-          <h2 className="text-base font-display font-extrabold text-[#1F124C] text-center">📷 Scan Barcode / QR</h2>
+  return createPortal(
+    <div
+      className="fixed inset-0 bg-[#1F124C]/75 backdrop-blur-sm z-[110] flex items-center justify-center p-4 animate-modal-backdrop"
+      onClick={onClose}
+    >
+      <div
+        className="bg-[#EAE3FF] rounded-[2rem] overflow-hidden w-full max-w-sm max-h-[88dvh] flex flex-col shadow-2xl border border-white/50 animate-modal-sheet"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div className="px-5 py-4 shrink-0">
+          <h2 className="text-base font-display font-extrabold text-[#1F124C] text-center">
+            📷 Scan Barcode / QR
+          </h2>
         </div>
-        <div className="bg-white rounded-t-[1.75rem] p-4">
+        <div className="bg-white rounded-t-[1.75rem] p-4 overflow-y-auto flex-1">
           <div id="barcode-scanner-region" className="rounded-2xl overflow-hidden" />
           <button
             onClick={onClose}
@@ -43,6 +56,7 @@ export default function BarcodeScanner({ onScan, onClose }) {
           </button>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }

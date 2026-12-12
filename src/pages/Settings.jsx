@@ -151,7 +151,7 @@ export default function Settings() {
         )}
 
         <p className="text-center text-xs text-[#9A90B8] pb-2 font-medium">
-          Dukaan Manager v1.1.2 • Powered by Firebase
+          Dukaan Manager v1.1.3 • Powered by Firebase
         </p>
       </div>
     </PageWrapper>
