@@ -18,7 +18,7 @@ import { useAuth } from "../contexts/AuthContext";
  *   Example: useCollection("repairs", [where("status", "==", statusFilter)], [statusFilter])
  */
 export function useCollection(collectionName, constraints = [], constraintDeps = []) {
-  const { userProfile } = useAuth();
+  const { user, userProfile } = useAuth();
   const shopId = userProfile?.shopId;
   const [data, setData] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -71,13 +71,20 @@ export function useCollection(collectionName, constraints = [], constraintDeps =
     if (!shopId) throw new Error("Shop ID missing");
     return addDoc(collection(db, "shops", shopId, collectionName), {
       ...data,
+      createdByUid: data.createdByUid || user?.uid || "",
+      createdByName: data.createdByName || userProfile?.name || user?.email || "",
       createdAt: serverTimestamp(),
     });
   };
 
   const update = async (id, data) => {
     if (!shopId) throw new Error("Shop ID missing");
-    return updateDoc(doc(db, "shops", shopId, collectionName, id), data);
+    return updateDoc(doc(db, "shops", shopId, collectionName, id), {
+      ...data,
+      updatedByUid: user?.uid || "",
+      updatedByName: userProfile?.name || user?.email || "",
+      updatedAt: serverTimestamp(),
+    });
   };
 
   const remove = async (id) => {

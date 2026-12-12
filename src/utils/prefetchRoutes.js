@@ -5,6 +5,8 @@ export const routeImporters = {
   "/phones": () => import("../pages/Phones"),
   "/cashbook": () => import("../pages/CashBook"),
   "/customers": () => import("../pages/Customers"),
+  "/analytics": () => import("../pages/Analytics"),
+  "/sales": () => import("../pages/Sales"),
   "/settings": () => import("../pages/Settings"),
   "/team": () => import("../pages/Team"),
   "/download": () => import("../pages/Download"),
@@ -29,6 +31,8 @@ export function prefetchCoreRoutes() {
     "/cashbook",
     "/phones",
     "/customers",
+    "/analytics",
+    "/sales",
     "/settings",
     "/team",
   ];

@@ -13,6 +13,8 @@ import {
   Users,
   Settings,
   UserCheck,
+  BarChart3,
+  ShoppingBag,
 } from "lucide-react";
 import { useNavigate, useLocation, Link } from "react-router-dom";
 import { useAuth } from "../../contexts/AuthContext";
@@ -75,7 +77,13 @@ export default function Header({ title }) {
     { to: "/phones", icon: Smartphone, label: t("phones", lang) },
     { to: "/cashbook", icon: BookOpen, label: t("cashbook", lang) },
     { to: "/customers", icon: Users, label: t("customers", lang) },
-    ...(isOwner ? [{ to: "/team", icon: UserCheck, label: "Team" }] : []),
+    ...(isOwner
+      ? [
+          { to: "/analytics", icon: BarChart3, label: t("analytics", lang) },
+          { to: "/sales", icon: ShoppingBag, label: t("sales", lang) },
+          { to: "/team", icon: UserCheck, label: "Team" },
+        ]
+      : []),
     { to: "/settings", icon: Settings, label: t("settings", lang) },
   ];
 

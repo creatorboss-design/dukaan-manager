@@ -118,7 +118,8 @@ service cloud.firestore {
       }
       
       match /suppliers/{docId} {
-        allow read, write: if isShopOwner(shopId);
+        allow read, create: if isShopMember(shopId);
+        allow update, delete: if isShopOwner(shopId);
       }
     }
   }

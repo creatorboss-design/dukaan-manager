@@ -21,6 +21,8 @@ import {
   Users,
   ArrowUpRight,
   Sparkles,
+  BarChart3,
+  ShoppingBag,
 } from "lucide-react";
 
 function StatCard({ icon: Icon, label, value, accentBg, accentText, to, pulse }) {
@@ -166,25 +168,59 @@ export default function Dashboard() {
           </div>
         )}
 
-        {/* Owner Hero Income Card (Screen-1 inspired violet gradient) */}
+        {/* Owner Hero Income Card + Owner Insights Shortcuts */}
         {isOwner && (
-          <Link
-            to="/cashbook"
-            className="block bg-violet-hero rounded-[1.75rem] p-5 text-white shadow-[0_14px_30px_-10px_rgba(99,66,216,0.55)] hover:opacity-95 active:scale-[0.99] transition-all"
-          >
-            <div className="flex items-center justify-between mb-3">
-              <span className="inline-flex items-center gap-1.5 bg-white/20 backdrop-blur-md border border-white/25 rounded-full px-3 py-1 text-[11px] font-bold tracking-wide">
-                <Sparkles size={12} /> TODAY&apos;S INCOME
-              </span>
-              <span className="w-8 h-8 rounded-full bg-white/20 flex items-center justify-center">
-                <ArrowUpRight size={16} />
-              </span>
+          <div className="space-y-3">
+            <Link
+              to="/cashbook"
+              onPointerEnter={() => prefetchRoute("/cashbook")}
+              className="block bg-violet-hero rounded-[1.75rem] p-5 text-white shadow-[0_14px_30px_-10px_rgba(99,66,216,0.55)] hover:opacity-95 active:scale-[0.99] transition-all"
+            >
+              <div className="flex items-center justify-between mb-3">
+                <span className="inline-flex items-center gap-1.5 bg-white/20 backdrop-blur-md border border-white/25 rounded-full px-3 py-1 text-[11px] font-bold tracking-wide">
+                  <Sparkles size={12} /> TODAY&apos;S INCOME
+                </span>
+                <span className="w-8 h-8 rounded-full bg-white/20 flex items-center justify-center">
+                  <ArrowUpRight size={16} />
+                </span>
+              </div>
+              <p className="font-display text-3xl sm:text-4xl font-extrabold tabular-nums tracking-tight">
+                {formatINR(stats.todayIncome)}
+              </p>
+              <p className="text-white/75 text-xs mt-1">Tap to open Cash Book & Udhaar</p>
+            </Link>
+
+            <div className="grid grid-cols-2 gap-3">
+              <Link
+                to="/analytics"
+                onPointerEnter={() => prefetchRoute("/analytics")}
+                onTouchStart={() => prefetchRoute("/analytics")}
+                className="bg-[#1F124C] text-white rounded-3xl p-3.5 flex items-center gap-3 shadow-sm hover:bg-[#311F73] active:scale-[0.98] transition-all"
+              >
+                <div className="w-9 h-9 rounded-2xl bg-white/15 flex items-center justify-center shrink-0">
+                  <BarChart3 size={17} className="text-[#CBB9FC]" />
+                </div>
+                <div className="min-w-0">
+                  <p className="font-display text-xs font-extrabold truncate">{t("analytics", lang)}</p>
+                  <p className="text-[10px] text-[#C5B9EE] truncate">Dukaan &amp; Team</p>
+                </div>
+              </Link>
+              <Link
+                to="/sales"
+                onPointerEnter={() => prefetchRoute("/sales")}
+                onTouchStart={() => prefetchRoute("/sales")}
+                className="bg-[#CBB9FC] text-[#1F124C] rounded-3xl p-3.5 flex items-center gap-3 shadow-xs hover:bg-[#BCA5FA] active:scale-[0.98] transition-all"
+              >
+                <div className="w-9 h-9 rounded-2xl bg-white flex items-center justify-center shrink-0">
+                  <ShoppingBag size={17} className="text-[#6342D8]" />
+                </div>
+                <div className="min-w-0">
+                  <p className="font-display text-xs font-extrabold truncate">{t("sales", lang)}</p>
+                  <p className="text-[10px] text-[#4C2E9C] truncate">What, how much &amp; when</p>
+                </div>
+              </Link>
             </div>
-            <p className="font-display text-3xl sm:text-4xl font-extrabold tabular-nums tracking-tight">
-              {formatINR(stats.todayIncome)}
-            </p>
-            <p className="text-white/75 text-xs mt-1">Tap to open Cash Book & Udhaar</p>
-          </Link>
+          </div>
         )}
 
         {/* 2x2 Stat Grid */}

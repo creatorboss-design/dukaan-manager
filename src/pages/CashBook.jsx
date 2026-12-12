@@ -8,6 +8,7 @@ import { useCollection } from "../hooks/useFirestore";
 import { useApp } from "../contexts/AppContext";
 import { useAuth } from "../contexts/AuthContext";
 import { useToast } from "../contexts/ToastContext";
+import { friendlyError } from "../utils/friendlyError";
 import { t } from "../utils/translations";
 import { exportToCSV } from "../utils/exportCSV";
 import PageWrapper from "../components/layout/PageWrapper";
@@ -17,7 +18,7 @@ import Input from "../components/shared/Input";
 import Select from "../components/shared/Select";
 import ConfirmDialog from "../components/shared/ConfirmDialog";
 import Skeleton from "../components/shared/Skeleton";
-import { Plus, Download, TrendingUp, TrendingDown, Trash2 } from "lucide-react";
+import { Plus, Download, TrendingUp, TrendingDown, Trash2, Edit3, Check } from "lucide-react";
 
 const EXPENSE_CATEGORIES = ["Parts", "Rent", "Electricity", "Salary", "Tools", "Transport", "Other"];
 const INCOME_CATEGORIES = ["Repair", "Accessory Sale", "Phone Sale", "Other"];
@@ -93,8 +94,8 @@ function CreditForm({ onSave, lang }) {
   );
 }
 
-function SupplierForm({ onSave, lang }) {
-  const [form, setForm] = useState({ name: "", contact: "", pendingPayment: "0", notes: "" });
+function SupplierForm({ initial, onSave, lang }) {
+  const [form, setForm] = useState({ name: "", contact: "", pendingPayment: "0", notes: "", ...initial });
   const [formError, setFormError] = useState("");
   const set = (k) => (e) => setForm((f) => ({ ...f, [k]: e.target.value }));
   return (
@@ -124,8 +125,9 @@ export default function CashBook() {
   const { showToast } = useToast();
   const { data: entries, loading, add, remove } = useCollection("cashbook");
   const { data: credits, add: addCredit, update: updateCredit, remove: removeCredit } = useCollection("credit_tracker");
-  const { data: suppliers, add: addSupplier, remove: removeSupplier } = useCollection("suppliers");
+  const { data: suppliers, add: addSupplier, update: updateSupplier, remove: removeSupplier } = useCollection("suppliers");
   const [modal, setModal] = useState(null);
+  const [editingSupplier, setEditingSupplier] = useState(null);
   const [tab, setTab] = useState("hisab");
   const [period, setPeriod] = useState("today");
   const [deleteData, setDeleteData] = useState(null);
@@ -399,60 +401,141 @@ export default function CashBook() {
         {tab === "suppliers" && (
           <>
             <button
-              onClick={() => setModal("supplier")}
+              onClick={() => { setEditingSupplier(null); setModal("supplier"); }}
               className="w-full bg-[#1F124C] text-white rounded-full py-3 font-display font-bold text-sm flex items-center justify-center gap-2 shadow-md hover:bg-[#311F73] active:scale-[0.99] transition-all"
             >
               <Plus size={16} /> Add Supplier
             </button>
             <div className="space-y-2.5">
-              {suppliers.map((s) => (
-                <div
-                  key={s.id}
-                  onClick={() => toggleExpand(s.id)}
-                  className="bg-[#F4F0FF] border border-[#E5DDFB] rounded-3xl p-4 cursor-pointer hover:bg-[#EFE9FE] transition-colors"
-                >
-                  <div className="flex justify-between items-start gap-2">
-                    <div>
-                      <p className="font-display font-bold text-[#1F124C] text-sm">{s.name}</p>
-                      <p className="text-xs text-[#7B7296] mt-0.5">{s.contact}</p>
-                    </div>
-                    <div className="flex items-center gap-2">
-                      {Number(s.pendingPayment) > 0 && (
-                        <span className="text-xs font-bold text-amber-800 bg-amber-100 px-3 py-1 rounded-full tabular-nums">
-                          Due: {formatINR(s.pendingPayment)}
-                        </span>
-                      )}
-                      {isOwner && (
-                        <button
-                          onClick={(ev) => { ev.stopPropagation(); setDeleteData({ id: s.id, type: "supplier" }); }}
-                          aria-label="Delete supplier"
-                          className="text-[#7B7296] hover:text-rose-500 p-1.5 rounded-full bg-white border border-[#E5DDFB]"
-                        >
-                          <Trash2 size={14} />
-                        </button>
-                      )}
-                    </div>
-                  </div>
-                  {expandedId === s.id && s.notes && (
-                    <div className="mt-2 pt-2 border-t border-[#E5DDFB] text-xs text-[#5E547D] bg-white rounded-2xl px-3 py-2">
-                      <strong className="text-[#1F124C]">Notes:</strong> {s.notes}
-                    </div>
-                  )}
+              {suppliers.length === 0 ? (
+                <div className="bg-[#F4F0FF] border border-[#E5DDFB] rounded-3xl text-center py-10">
+                  <p className="font-display font-bold text-sm text-[#7B7296]">{t("noData", lang)}</p>
                 </div>
-              ))}
+              ) : (
+                suppliers.map((s) => (
+                  <div
+                    key={s.id}
+                    onClick={() => toggleExpand(s.id)}
+                    className="bg-[#F4F0FF] border border-[#E5DDFB] rounded-3xl p-4 cursor-pointer hover:bg-[#EFE9FE] transition-colors cv-auto animate-card-reveal"
+                  >
+                    <div className="flex justify-between items-start gap-2">
+                      <div>
+                        <p className="font-display font-bold text-[#1F124C] text-sm">{s.name}</p>
+                        <p className="text-xs text-[#7B7296] mt-0.5">{s.contact}</p>
+                      </div>
+                      <div className="flex items-center gap-1.5">
+                        {Number(s.pendingPayment) > 0 && (
+                          <span className="text-xs font-bold text-amber-800 bg-amber-100 px-3 py-1 rounded-full tabular-nums">
+                            Due: {formatINR(s.pendingPayment)}
+                          </span>
+                        )}
+                        {isOwner && (
+                          <>
+                            <button
+                              onClick={(ev) => {
+                                ev.stopPropagation();
+                                setEditingSupplier(s);
+                                setModal("supplier");
+                              }}
+                              aria-label="Edit supplier"
+                              className="text-[#1F124C] hover:text-[#6342D8] p-1.5 rounded-full bg-white border border-[#E5DDFB]"
+                            >
+                              <Edit3 size={14} />
+                            </button>
+                            {Number(s.pendingPayment) > 0 && (
+                              <button
+                                onClick={async (ev) => {
+                                  ev.stopPropagation();
+                                  try {
+                                    await updateSupplier(s.id, { pendingPayment: 0 });
+                                    showToast("Supplier due cleared", "success");
+                                  } catch (err) {
+                                    showToast(friendlyError(err), "error");
+                                  }
+                                }}
+                                title="Clear Due"
+                                className="text-emerald-700 hover:bg-emerald-50 p-1.5 rounded-full bg-white border border-emerald-200"
+                              >
+                                <Check size={14} />
+                              </button>
+                            )}
+                            <button
+                              onClick={(ev) => { ev.stopPropagation(); setDeleteData({ id: s.id, type: "supplier" }); }}
+                              aria-label="Delete supplier"
+                              className="text-[#7B7296] hover:text-rose-500 p-1.5 rounded-full bg-white border border-[#E5DDFB]"
+                            >
+                              <Trash2 size={14} />
+                            </button>
+                          </>
+                        )}
+                      </div>
+                    </div>
+                    {expandedId === s.id && s.notes && (
+                      <div className="mt-2 pt-2 border-t border-[#E5DDFB] text-xs text-[#5E547D] bg-white rounded-2xl px-3 py-2 animate-pop-in">
+                        <strong className="text-[#1F124C]">Notes:</strong> {s.notes}
+                      </div>
+                    )}
+                  </div>
+                ))
+              )}
             </div>
           </>
         )}
       </div>
 
       <Modal open={modal === "entry"} onClose={() => setModal(null)} title="Add Cash Entry">
-        <EntryForm onSave={async (form) => { try { await add(form); setModal(null); showToast("Entry saved", "success"); } catch { showToast("Failed to save", "error"); } }} lang={lang} />
+        <EntryForm
+          onSave={async (form) => {
+            try {
+              await add(form);
+              setModal(null);
+              showToast("Entry saved", "success");
+            } catch (err) {
+              showToast(friendlyError(err), "error");
+            }
+          }}
+          lang={lang}
+        />
       </Modal>
       <Modal open={modal === "credit"} onClose={() => setModal(null)} title={t("udhaarKhata", lang)}>
-        <CreditForm onSave={async (form) => { try { await addCredit(form); setModal(null); showToast("Credit saved", "success"); } catch { showToast("Failed to save", "error"); } }} lang={lang} />
+        <CreditForm
+          onSave={async (form) => {
+            try {
+              await addCredit(form);
+              setModal(null);
+              showToast("Credit saved", "success");
+            } catch (err) {
+              showToast(friendlyError(err), "error");
+            }
+          }}
+          lang={lang}
+        />
       </Modal>
-      <Modal open={modal === "supplier"} onClose={() => setModal(null)} title="Add Supplier">
-        <SupplierForm onSave={async (form) => { try { await addSupplier(form); setModal(null); showToast("Supplier saved", "success"); } catch { showToast("Failed to save", "error"); } }} lang={lang} />
+      <Modal
+        open={modal === "supplier"}
+        onClose={() => { setModal(null); setEditingSupplier(null); }}
+        title={editingSupplier ? "Edit Supplier" : "Add Supplier"}
+      >
+        <SupplierForm
+          initial={editingSupplier}
+          onSave={async (form) => {
+            try {
+              if (editingSupplier) {
+                const { id: _id, ...payload } = form;
+                await updateSupplier(editingSupplier.id, payload);
+                showToast("Supplier updated", "success");
+              } else {
+                await addSupplier(form);
+                showToast("Supplier saved", "success");
+              }
+              setModal(null);
+              setEditingSupplier(null);
+            } catch (err) {
+              showToast(friendlyError(err), "error");
+            }
+          }}
+          lang={lang}
+        />
       </Modal>
 
       <ConfirmDialog

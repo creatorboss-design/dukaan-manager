@@ -18,6 +18,8 @@ const Inventory = lazy(routeImporters["/inventory"]);
 const Phones = lazy(routeImporters["/phones"]);
 const CashBook = lazy(routeImporters["/cashbook"]);
 const Customers = lazy(routeImporters["/customers"]);
+const Analytics = lazy(routeImporters["/analytics"]);
+const Sales = lazy(routeImporters["/sales"]);
 const Settings = lazy(routeImporters["/settings"]);
 const Download = lazy(routeImporters["/download"]);
 const PendingApproval = lazy(() => import("./pages/PendingApproval"));
@@ -97,6 +99,8 @@ function AppRoutes() {
       <Route path="/phones" element={<ProtectedRoute><ErrorBoundary><Phones /></ErrorBoundary></ProtectedRoute>} />
       <Route path="/cashbook" element={<ProtectedRoute><ErrorBoundary><CashBook /></ErrorBoundary></ProtectedRoute>} />
       <Route path="/customers" element={<ProtectedRoute><ErrorBoundary><Customers /></ErrorBoundary></ProtectedRoute>} />
+      <Route path="/analytics" element={<ProtectedRoute><ErrorBoundary><Analytics /></ErrorBoundary></ProtectedRoute>} />
+      <Route path="/sales" element={<ProtectedRoute><ErrorBoundary><Sales /></ErrorBoundary></ProtectedRoute>} />
       <Route path="/settings" element={<ProtectedRoute><ErrorBoundary><Settings /></ErrorBoundary></ProtectedRoute>} />
       <Route path="/team" element={<ProtectedRoute><ErrorBoundary><Team /></ErrorBoundary></ProtectedRoute>} />
     </Routes>

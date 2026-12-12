@@ -1,4 +1,4 @@
-﻿export const translations = {
+export const translations = {
   en: {
     appName: "Dukaan Manager",
     dashboard: "Dashboard",
@@ -72,6 +72,7 @@
     noData: "No records found",
     loading: "Loading...",
     analytics: "Analytics",
+    sales: "Sales",
     topIssues: "Top Repair Issues",
     topProducts: "Top Selling Items",
     revenue: "Revenue",
@@ -162,6 +163,7 @@
     noData: "कोई रिकॉर्ड नहीं",
     loading: "लोड हो रहा है...",
     analytics: "विश्लेषण",
+    sales: "बिक्री",
     topIssues: "शीर्ष समस्याएं",
     topProducts: "शीर्ष उत्पाद",
     revenue: "राजस्व",

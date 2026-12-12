@@ -124,7 +124,7 @@ function SellForm({ item, onSell, lang }) {
 export default function Inventory() {
   const [searchParams, setSearchParams] = useSearchParams();
   const { lang } = useApp();
-  const { isOwner, userProfile } = useAuth();
+  const { isOwner, user, userProfile } = useAuth();
   const shopId = userProfile?.shopId;
   const { showToast } = useToast();
   const { data: items, loading, add, update, remove } = useCollection("inventory");
@@ -203,11 +203,15 @@ export default function Inventory() {
         tx.set(doc(collection(db, "shops", shopId, "inventory_sales")), {
           inventoryId: selected.id, itemName: selected.itemName,
           quantitySold: qty, salePrice: price, customerName, phone,
+          createdByUid: user?.uid || "",
+          createdByName: userProfile?.name || user?.email || "",
           createdAt: serverTimestamp(),
         });
         tx.set(doc(collection(db, "shops", shopId, "cashbook")), {
           type: "income", category: "Accessory Sale",
           amount: price * qty, description: `${qty}x ${selected.itemName}`,
+          createdByUid: user?.uid || "",
+          createdByName: userProfile?.name || user?.email || "",
           createdAt: serverTimestamp(),
         });
       });

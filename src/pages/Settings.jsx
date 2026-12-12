@@ -10,7 +10,7 @@ import { t } from "../utils/translations";
 import PageWrapper from "../components/layout/PageWrapper";
 import Input from "../components/shared/Input";
 import BigButton from "../components/shared/BigButton";
-import { Download, Globe, Shield, Users } from "lucide-react";
+import { Download, Globe, Shield, Users, BarChart3, ShoppingBag } from "lucide-react";
 
 export default function Settings() {
   const { lang, toggleLang, shopSettings, saveSettings } = useApp();
@@ -115,6 +115,20 @@ export default function Settings() {
         {isOwner && (
           <div className="bg-[#F4F0FF] border border-[#E5DDFB] rounded-3xl p-5 space-y-3">
             <h2 className="font-display font-extrabold text-[#1F124C] text-base">💾 Data & Team</h2>
+            <div className="grid grid-cols-2 gap-2">
+              <Link
+                to="/analytics"
+                className="flex items-center justify-center gap-1.5 bg-[#1F124C] text-white rounded-full py-2.5 px-3 font-display font-bold text-xs hover:bg-[#311F73] transition-colors"
+              >
+                <BarChart3 size={14} /> {t("analytics", lang)}
+              </Link>
+              <Link
+                to="/sales"
+                className="flex items-center justify-center gap-1.5 bg-[#EAE3FF] text-[#1F124C] rounded-full py-2.5 px-3 font-display font-bold text-xs hover:bg-[#D7CBF9] transition-colors"
+              >
+                <ShoppingBag size={14} /> {t("sales", lang)}
+              </Link>
+            </div>
             <Link
               to="/team"
               className="w-full flex items-center justify-center gap-2 bg-[#CBB9FC] text-[#1F124C] rounded-full py-3 font-display font-bold text-sm hover:bg-[#BCA5FA] transition-colors"
@@ -151,7 +165,7 @@ export default function Settings() {
         )}
 
         <p className="text-center text-xs text-[#9A90B8] pb-2 font-medium">
-          Dukaan Manager v1.1.3 • Powered by Firebase
+          Dukaan Manager v1.1.4 • Powered by Firebase
         </p>
       </div>
     </PageWrapper>
