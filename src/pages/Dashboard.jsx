@@ -8,32 +8,60 @@ import { useCollection } from "../hooks/useFirestore";
 import { useApp } from "../contexts/AppContext";
 import { useAuth } from "../contexts/AuthContext";
 import { t } from "../utils/translations";
+import { prefetchRoute } from "../utils/prefetchRoutes";
 import PageWrapper from "../components/layout/PageWrapper";
-import { Wrench, Package, BookOpen, TrendingUp, AlertTriangle, Clock } from "lucide-react";
+import {
+  Wrench,
+  Package,
+  BookOpen,
+  TrendingUp,
+  AlertTriangle,
+  Clock,
+  Smartphone,
+  Users,
+  ArrowUpRight,
+  Sparkles,
+} from "lucide-react";
 
-function StatCard({ icon: Icon, label, value, color, to }) {
+function StatCard({ icon: Icon, label, value, accentBg, accentText, to, pulse }) {
   const content = (
-    <div className={`bg-white rounded-2xl p-4 shadow-sm border-l-4 ${color} flex items-center gap-4`}>
-      <div className={`p-3 rounded-xl bg-gray-50`}><Icon size={24} className="text-gray-600" /></div>
-      <div>
-        <p className="text-xs text-gray-500 font-medium">{label}</p>
-        <p className="text-2xl font-bold text-gray-800">{value}</p>
+    <div className="bg-[#F4F0FF] border border-[#E5DDFB] rounded-3xl p-4 flex items-center gap-3.5 hover:shadow-md hover:-translate-y-0.5 active:scale-[0.97] transition-all duration-200 animate-card-reveal">
+      <div className={`w-11 h-11 rounded-2xl ${accentBg} flex items-center justify-center shrink-0 shadow-xs relative`}>
+        <Icon size={20} className={accentText} />
+        {pulse && (
+          <span className="absolute -top-1 -right-1 flex h-2.5 w-2.5">
+            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
+            <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500" />
+          </span>
+        )}
+      </div>
+      <div className="min-w-0">
+        <p className="text-[11px] text-[#7B7296] font-semibold truncate">{label}</p>
+        <p className="text-2xl font-display font-extrabold text-[#1F124C] tabular-nums leading-tight mt-0.5">
+          {value}
+        </p>
       </div>
     </div>
   );
-  return to ? <Link to={to}>{content}</Link> : content;
+  return to ? (
+    <Link to={to} onPointerEnter={() => prefetchRoute(to)} onTouchStart={() => prefetchRoute(to)}>
+      {content}
+    </Link>
+  ) : (
+    content
+  );
 }
 
 export default function Dashboard() {
   const { lang, shopSettings } = useApp();
-  const { user, userProfile, isOwner, profileError } = useAuth();
+  const { userProfile, isOwner } = useAuth();
 
   const { data: repairs, error: repairsErr } = useCollection("repairs");
   const { data: inventory, error: inventoryErr } = useCollection("inventory");
   const { data: cashbook, error: cashbookErr } = useCollection("cashbook");
   const { data: inventorySales, error: salesErr } = useCollection("inventory_sales");
 
-  const dataError = repairsErr || inventoryErr || cashbookErr || salesErr;
+  const dataError = repairsErr || inventoryErr || salesErr || (isOwner ? cashbookErr : null);
 
   const today = new Date().toDateString();
 
@@ -47,17 +75,23 @@ export default function Dashboard() {
       .filter((c) => c.type === "income" && c.createdAt?.toDate?.()?.toDateString() === today)
       .reduce((s, c) => s + Number(c.amount || 0), 0);
 
-    return { activeJobs: activeJobs.length, readyJobs: readyJobs.length, todayJobs: todayJobs.length, lowStock: lowStock.length, todayIncome };
+    return {
+      activeJobs: activeJobs.length,
+      readyJobs: readyJobs.length,
+      todayJobs: todayJobs.length,
+      lowStock: lowStock.length,
+      todayIncome,
+    };
   }, [repairs, inventory, cashbook, today]);
 
-  // Top issues
   const topIssues = useMemo(() => {
     const counts = {};
-    repairs.forEach((r) => { if (r.issue) counts[r.issue] = (counts[r.issue] || 0) + 1; });
+    repairs.forEach((r) => {
+      if (r.issue) counts[r.issue] = (counts[r.issue] || 0) + 1;
+    });
     return Object.entries(counts).sort((a, b) => b[1] - a[1]).slice(0, 5);
   }, [repairs]);
 
-  // Best-selling inventory items
   const topSellingItems = useMemo(() => {
     const counts = {};
     inventorySales.forEach((s) => {
@@ -66,7 +100,6 @@ export default function Dashboard() {
     return Object.entries(counts).sort((a, b) => b[1] - a[1]).slice(0, 5);
   }, [inventorySales]);
 
-  // Busiest days of the week (derived from repair createdAt timestamps)
   const busiestDays = useMemo(() => {
     const dayNames = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
     const counts = [0, 0, 0, 0, 0, 0, 0];
@@ -97,23 +130,106 @@ export default function Dashboard() {
 
   return (
     <PageWrapper title={shopSettings.shopName}>
-      <div className="py-4">
-        <p className="text-gray-500 text-sm mb-4">
-          Welcome, <span className="font-semibold text-gray-700">{userProfile?.name || "User"}</span> 👋
-        </p>
+      <div className="pt-2 space-y-5">
+        {/* Greeting + quick directory pills */}
+        <div className="flex items-center justify-between gap-2">
+          <div>
+            <p className="text-xs text-[#7B7296] font-medium">Welcome back</p>
+            <h2 className="font-display text-xl font-extrabold text-[#1F124C] leading-tight">
+              {userProfile?.name || "User"} 👋
+            </h2>
+          </div>
+          <div className="flex items-center gap-2">
+            <Link
+              to="/phones"
+              className="px-3.5 py-2 rounded-full bg-[#F4F0FF] border border-[#E5DDFB] text-xs font-bold text-[#1F124C] flex items-center gap-1.5 hover:bg-[#EAE3FF] transition-colors"
+            >
+              <Smartphone size={14} className="text-[#6342D8]" />
+              <span>{t("phones", lang)}</span>
+            </Link>
+            <Link
+              to="/customers"
+              className="px-3.5 py-2 rounded-full bg-[#F4F0FF] border border-[#E5DDFB] text-xs font-bold text-[#1F124C] flex items-center gap-1.5 hover:bg-[#EAE3FF] transition-colors"
+            >
+              <Users size={14} className="text-[#6342D8]" />
+              <span>{t("customers", lang)}</span>
+            </Link>
+          </div>
+        </div>
 
         {dataError && (
-          <div className="bg-red-50 border border-red-200 rounded-2xl p-3 mb-4 flex items-start gap-2">
-            <AlertTriangle size={16} className="text-red-500 mt-0.5 flex-shrink-0" />
-            <p className="text-sm text-red-700">
-              Some data couldn't be loaded ({friendlyError(dataError)}). The numbers below may be incomplete — try refreshing.
+          <div className="bg-rose-50 border border-rose-200 rounded-2xl p-3.5 flex items-start gap-2.5">
+            <AlertTriangle size={16} className="text-rose-500 mt-0.5 shrink-0" />
+            <p className="text-xs sm:text-sm text-rose-700 font-medium">
+              Some data couldn&apos;t be loaded ({friendlyError(dataError)}). Try refreshing.
             </p>
           </div>
         )}
 
+        {/* Owner Hero Income Card (Screen-1 inspired violet gradient) */}
+        {isOwner && (
+          <Link
+            to="/cashbook"
+            className="block bg-violet-hero rounded-[1.75rem] p-5 text-white shadow-[0_14px_30px_-10px_rgba(99,66,216,0.55)] hover:opacity-95 active:scale-[0.99] transition-all"
+          >
+            <div className="flex items-center justify-between mb-3">
+              <span className="inline-flex items-center gap-1.5 bg-white/20 backdrop-blur-md border border-white/25 rounded-full px-3 py-1 text-[11px] font-bold tracking-wide">
+                <Sparkles size={12} /> TODAY&apos;S INCOME
+              </span>
+              <span className="w-8 h-8 rounded-full bg-white/20 flex items-center justify-center">
+                <ArrowUpRight size={16} />
+              </span>
+            </div>
+            <p className="font-display text-3xl sm:text-4xl font-extrabold tabular-nums tracking-tight">
+              {formatINR(stats.todayIncome)}
+            </p>
+            <p className="text-white/75 text-xs mt-1">Tap to open Cash Book & Udhaar</p>
+          </Link>
+        )}
+
+        {/* 2x2 Stat Grid */}
+        <div className="grid grid-cols-2 gap-3">
+          <StatCard
+            icon={Wrench}
+            label="Active Jobs"
+            value={stats.activeJobs}
+            accentBg="bg-white"
+            accentText="text-[#6342D8]"
+            to="/repairs"
+          />
+          <StatCard
+            icon={Clock}
+            label="Ready to Pickup"
+            value={stats.readyJobs}
+            accentBg="bg-emerald-50"
+            accentText="text-emerald-600"
+            to="/repairs"
+            pulse={stats.readyJobs > 0}
+          />
+          <StatCard
+            icon={Wrench}
+            label={t("jobsToday", lang)}
+            value={stats.todayJobs}
+            accentBg="bg-[#CBB9FC]"
+            accentText="text-[#1F124C]"
+            to="/repairs"
+          />
+          <StatCard
+            icon={AlertTriangle}
+            label={t("lowStock", lang)}
+            value={stats.lowStock}
+            accentBg="bg-amber-50"
+            accentText="text-amber-600"
+            to="/inventory"
+          />
+        </div>
+
+        {/* Warranty Ending Soon */}
         {warrantyReminders.length > 0 && (
-          <div className="bg-white rounded-2xl p-4 shadow-sm border border-gray-100 mb-4">
-            <h2 className="font-bold text-gray-800 mb-3 flex items-center gap-2">⏰ Warranty Ending Soon</h2>
+          <div className="bg-[#F4F0FF] border border-[#E5DDFB] rounded-3xl p-4">
+            <h2 className="font-display font-bold text-sm text-[#1F124C] mb-3 flex items-center gap-2">
+              ⏰ Warranty Ending Soon
+            </h2>
             <div className="space-y-2">
               {warrantyReminders.map((r) => {
                 const waLink = buildWhatsAppLink(
@@ -121,14 +237,21 @@ export default function Dashboard() {
                   `Hi ${r.customerName}, just a heads up — the warranty on your ${r.brand ? r.brand + " " : ""}${r.deviceModel} repair ends on ${r.expiryDate.toLocaleDateString("en-IN")}. Feel free to bring it in for a free checkup before then! — ${shopSettings.shopName || "Dukaan Manager"}`
                 );
                 return (
-                  <div key={r.id} className="flex justify-between items-center bg-amber-50 border border-amber-100 rounded-xl p-3">
-                    <div>
-                      <p className="text-sm font-semibold text-gray-800">{r.customerName}</p>
-                      <p className="text-xs text-gray-500">{r.brand} {r.deviceModel} • ends {r.expiryDate.toLocaleDateString("en-IN")}</p>
+                  <div
+                    key={r.id}
+                    className="flex justify-between items-center bg-white border border-[#E5DDFB] rounded-2xl p-3"
+                  >
+                    <div className="min-w-0 pr-2">
+                      <p className="text-sm font-bold text-[#1F124C] truncate">{r.customerName}</p>
+                      <p className="text-xs text-[#7B7296] truncate">
+                        {r.brand} {r.deviceModel} • ends {r.expiryDate.toLocaleDateString("en-IN")}
+                      </p>
                     </div>
                     {waLink && (
-                      <button onClick={() => openExternal(waLink)}
-                        className="text-xs text-white bg-green-500 rounded-lg px-3 py-1.5 hover:bg-green-600 active:scale-95 transition-all whitespace-nowrap">
+                      <button
+                        onClick={() => openExternal(waLink)}
+                        className="text-xs font-bold text-white bg-emerald-500 rounded-full px-3.5 py-1.5 hover:bg-emerald-600 active:scale-95 transition-all whitespace-nowrap"
+                      >
                         💬 Remind
                       </button>
                     )}
@@ -139,89 +262,118 @@ export default function Dashboard() {
           </div>
         )}
 
-        <div className="grid grid-cols-2 gap-3 mb-6">
-          <StatCard icon={Wrench} label="Active Jobs" value={stats.activeJobs} color="border-blue-500" to="/repairs" />
-          <StatCard icon={Clock} label="Ready to Pickup" value={stats.readyJobs} color="border-green-500" to="/repairs" />
-          <StatCard icon={Wrench} label={t("jobsToday", lang)} value={stats.todayJobs} color="border-purple-500" to="/repairs" />
-          <StatCard icon={AlertTriangle} label={t("lowStock", lang)} value={stats.lowStock} color="border-amber-500" to="/inventory" />
-        </div>
-
-        {/* Only Owner sees Today's Income */}
-        {isOwner && (
-          <div className="bg-white rounded-2xl p-4 shadow-sm mb-4">
-            <p className="text-sm text-gray-500 font-medium mb-1">Today&apos;s Income</p>
-            <p className="text-3xl font-bold text-green-600">{formatINR(stats.todayIncome)}</p>
-          </div>
-        )}
-
         {/* Quick Actions */}
-        <h2 className="text-base font-bold text-gray-800 mb-3">Quick Actions</h2>
-        <div className="grid grid-cols-2 gap-3 mb-6">
-          <Link to="/repairs?new=1" className="bg-blue-700 text-white rounded-2xl p-4 text-center shadow-md active:scale-95 transition-all">
-            <div className="text-2xl mb-1">🔧</div>
-            <div className="text-sm font-semibold">{t("newRepair", lang)}</div>
-          </Link>
-          <Link to="/inventory?sell=1" className="bg-green-600 text-white rounded-2xl p-4 text-center shadow-md active:scale-95 transition-all">
-            <div className="text-2xl mb-1">📦</div>
-            <div className="text-sm font-semibold">Quick Sell</div>
-          </Link>
-          <Link to="/cashbook?expense=1" className="bg-orange-500 text-white rounded-2xl p-4 text-center shadow-md active:scale-95 transition-all">
-            <div className="text-2xl mb-1">💸</div>
-            <div className="text-sm font-semibold">{t("addExpense", lang)}</div>
-          </Link>
-          <Link to="/phones?new=1" className="bg-purple-600 text-white rounded-2xl p-4 text-center shadow-md active:scale-95 transition-all">
-            <div className="text-2xl mb-1">📱</div>
-            <div className="text-sm font-semibold">Add Phone</div>
-          </Link>
-        </div>
-
-        {/* Top Issues */}
-        {topIssues.length > 0 && (
-          <div className="bg-white rounded-2xl p-4 shadow-sm mb-4">
-            <h2 className="text-base font-bold text-gray-800 mb-3 flex items-center gap-2">
-              <TrendingUp size={18} /> {t("topIssues", lang)}
-            </h2>
-            {topIssues.map(([issue, count]) => (
-              <div key={issue} className="flex justify-between items-center py-2 border-b border-gray-50 last:border-0">
-                <span className="text-sm text-gray-700">{issue}</span>
-                <span className="text-sm font-bold text-blue-700 bg-blue-50 px-2 py-0.5 rounded-full">{count}</span>
-              </div>
-            ))}
+        <div>
+          <h2 className="font-display text-base font-extrabold text-[#1F124C] mb-3">Quick Actions</h2>
+          <div className="grid grid-cols-2 gap-3">
+            <Link
+              to="/repairs?new=1"
+              className="bg-[#1F124C] text-white rounded-3xl p-4 flex items-center gap-3 shadow-md hover:bg-[#311F73] active:scale-[0.98] transition-all"
+            >
+              <div className="w-10 h-10 rounded-2xl bg-white/15 flex items-center justify-center text-lg">🔧</div>
+              <span className="font-display text-sm font-bold">{t("newRepair", lang)}</span>
+            </Link>
+            <Link
+              to="/inventory?sell=1"
+              className="bg-[#CBB9FC] text-[#1F124C] rounded-3xl p-4 flex items-center gap-3 shadow-xs hover:bg-[#BCA5FA] active:scale-[0.98] transition-all"
+            >
+              <div className="w-10 h-10 rounded-2xl bg-white flex items-center justify-center text-lg">📦</div>
+              <span className="font-display text-sm font-bold">Quick Sell</span>
+            </Link>
+            <Link
+              to="/cashbook?expense=1"
+              className="bg-[#F4F0FF] border border-[#E5DDFB] text-[#1F124C] rounded-3xl p-4 flex items-center gap-3 hover:bg-[#EAE3FF] active:scale-[0.98] transition-all"
+            >
+              <div className="w-10 h-10 rounded-2xl bg-white flex items-center justify-center text-lg">💸</div>
+              <span className="font-display text-sm font-bold">{t("addExpense", lang)}</span>
+            </Link>
+            <Link
+              to="/phones?new=1"
+              className="bg-[#F4F0FF] border border-[#E5DDFB] text-[#1F124C] rounded-3xl p-4 flex items-center gap-3 hover:bg-[#EAE3FF] active:scale-[0.98] transition-all"
+            >
+              <div className="w-10 h-10 rounded-2xl bg-white flex items-center justify-center text-lg">📱</div>
+              <span className="font-display text-sm font-bold">Add Phone</span>
+            </Link>
           </div>
-        )}
-
-        {/* Best-Selling Items */}
-        <div className="bg-white rounded-2xl p-4 shadow-sm mb-4">
-          <h2 className="text-sm font-bold text-gray-800 mb-2 flex items-center gap-2">
-            <Package size={16} /> 🏆 Best-Selling Items
-          </h2>
-          {topSellingItems.length === 0 ? (
-            <p className="text-sm text-gray-400">No sales recorded yet.</p>
-          ) : (
-            topSellingItems.map(([name, qty]) => (
-              <div key={name} className="flex justify-between text-sm py-1.5 border-b border-gray-50 last:border-0">
-                <span className="text-gray-600">{name}</span>
-                <span className="font-semibold text-gray-800">{qty} sold</span>
-              </div>
-            ))
-          )}
         </div>
 
-        {/* Busiest Days */}
-        <div className="bg-white rounded-2xl p-4 shadow-sm mb-4">
-          <h2 className="text-sm font-bold text-gray-800 mb-2 flex items-center gap-2">
-            <BookOpen size={16} /> 📅 Busiest Days
-          </h2>
-          {repairs.length === 0 ? (
-            <p className="text-sm text-gray-400">No repair data yet.</p>
-          ) : (
-            busiestDays.map((d) => (
-              <div key={d.name} className="flex justify-between text-sm py-1.5 border-b border-gray-50 last:border-0">
-                <span className="text-gray-600">{d.name}</span>
-                <span className="font-semibold text-gray-800">{d.count} job{d.count !== 1 ? "s" : ""}</span>
+        {/* Analytics Cards */}
+        {topIssues.length > 0 && (() => {
+          const maxIssue = topIssues[0][1] || 1;
+          return (
+            <div className="bg-[#F4F0FF] border border-[#E5DDFB] rounded-3xl p-4">
+              <h2 className="font-display text-sm font-extrabold text-[#1F124C] mb-3 flex items-center gap-2">
+                <TrendingUp size={16} className="text-[#6342D8]" /> {t("topIssues", lang)}
+              </h2>
+              <div className="space-y-2">
+                {topIssues.map(([issue, count]) => (
+                  <div
+                    key={issue}
+                    className="bg-white rounded-2xl px-3.5 py-2.5 border border-[#ECE6FC]"
+                  >
+                    <div className="flex justify-between items-center mb-1.5">
+                      <span className="text-xs sm:text-sm font-medium text-[#1F124C]">{issue}</span>
+                      <span className="text-xs font-bold text-[#1F124C] bg-[#CBB9FC] px-2.5 py-0.5 rounded-full tabular-nums">
+                        {count}
+                      </span>
+                    </div>
+                    <div className="h-1.5 w-full bg-[#F4F0FF] rounded-full overflow-hidden">
+                      <div
+                        className="h-full bg-[#6342D8] rounded-full transition-all duration-500 ease-out"
+                        style={{ width: `${Math.round((count / maxIssue) * 100)}%` }}
+                      />
+                    </div>
+                  </div>
+                ))}
               </div>
-            ))
-          )}
+            </div>
+          );
+        })()}
+
+        <div className="grid sm:grid-cols-2 gap-3">
+          <div className="bg-[#F4F0FF] border border-[#E5DDFB] rounded-3xl p-4">
+            <h2 className="font-display text-sm font-extrabold text-[#1F124C] mb-3 flex items-center gap-2">
+              <Package size={16} className="text-[#6342D8]" /> 🏆 Best-Selling
+            </h2>
+            {topSellingItems.length === 0 ? (
+              <p className="text-xs text-[#7B7296]">No sales recorded yet.</p>
+            ) : (
+              <div className="space-y-1.5">
+                {topSellingItems.map(([name, qty]) => (
+                  <div
+                    key={name}
+                    className="flex justify-between items-center text-xs bg-white rounded-2xl px-3 py-2 border border-[#ECE6FC]"
+                  >
+                    <span className="text-[#1F124C] font-medium truncate pr-2">{name}</span>
+                    <span className="font-bold text-[#6342D8] shrink-0 tabular-nums">{qty} sold</span>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+
+          <div className="bg-[#F4F0FF] border border-[#E5DDFB] rounded-3xl p-4">
+            <h2 className="font-display text-sm font-extrabold text-[#1F124C] mb-3 flex items-center gap-2">
+              <BookOpen size={16} className="text-[#6342D8]" /> 📅 Busiest Days
+            </h2>
+            {repairs.length === 0 ? (
+              <p className="text-xs text-[#7B7296]">No repair data yet.</p>
+            ) : (
+              <div className="space-y-1.5">
+                {busiestDays.slice(0, 5).map((d) => (
+                  <div
+                    key={d.name}
+                    className="flex justify-between items-center text-xs bg-white rounded-2xl px-3 py-2 border border-[#ECE6FC]"
+                  >
+                    <span className="text-[#1F124C] font-medium">{d.name}</span>
+                    <span className="font-bold text-[#1F124C] tabular-nums">
+                      {d.count} job{d.count !== 1 ? "s" : ""}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
         </div>
       </div>
     </PageWrapper>

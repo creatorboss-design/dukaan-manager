@@ -3,6 +3,7 @@ import { db } from "../firebase/config";
 import { doc, setDoc } from "firebase/firestore";
 import { useAuth } from "../contexts/AuthContext";
 import { generateUniqueShopCode } from "../utils/shopCode";
+import { KeyRound, Store, Link2 } from "lucide-react";
 
 export default function AccountRecovery() {
   const { user, logout } = useAuth();
@@ -13,9 +14,6 @@ export default function AccountRecovery() {
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
 
-  // Re-link to an existing shop using its code.
-  // Attempts owner first — Firestore rules allow this ONLY if shops/{id}.ownerId === uid.
-  // On permission-denied, falls back to role:"pending" (same queue as registerStaff).
   const handleRecover = async (e) => {
     e.preventDefault();
     setError("");
@@ -34,16 +32,10 @@ export default function AccountRecovery() {
     };
 
     try {
-      // Attempt 1: assume this user really is the shop's original owner.
-      // Firestore rules only allow this write to succeed if
-      // shops/{id}.ownerId === this user's uid.
       await setDoc(doc(db, "users", user.uid), { ...baseProfile, role: "owner" });
       setSuccess("✅ Account recovered as owner! Loading your shop...");
     } catch (err) {
       if (err.code === "permission-denied") {
-        // Not the owner of that shop code — fall back to the same
-        // "request to join" flow that registerStaff uses. The real
-        // owner approves this from the Team page.
         try {
           await setDoc(doc(db, "users", user.uid), { ...baseProfile, role: "pending" });
           setSuccess("📨 Request sent — waiting for the shop owner to approve you.");
@@ -57,7 +49,6 @@ export default function AccountRecovery() {
     setLoading(false);
   };
 
-  // Create a brand new shop
   const handleNewShop = async (e) => {
     e.preventDefault();
     setError("");
@@ -90,98 +81,100 @@ export default function AccountRecovery() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-700 to-blue-900 flex flex-col items-center justify-center p-6">
-      <div className="w-full max-w-sm bg-white rounded-3xl shadow-2xl p-6">
+    <div className="min-h-screen bg-violet-hero flex flex-col items-center justify-center p-5">
+      <div className="w-full max-w-sm bg-white rounded-[2rem] shadow-2xl p-7 border border-white/60">
         <div className="text-center mb-6">
-          <div className="text-5xl mb-3">🔗</div>
-          <h1 className="text-xl font-bold text-gray-800">Account Not Linked</h1>
-          <p className="text-sm text-gray-500 mt-1">
-            Logged in as <span className="font-semibold">{user?.email}</span>
+          <div className="w-14 h-14 rounded-2xl bg-[#F4F0FF] text-[#6342D8] flex items-center justify-center mx-auto mb-3">
+            <Link2 size={26} />
+          </div>
+          <h1 className="font-display text-xl font-extrabold text-[#1F124C]">Account Not Linked</h1>
+          <p className="text-xs text-[#7B7296] mt-1">
+            Logged in as <span className="font-semibold text-[#1F124C]">{user?.email}</span>
           </p>
-          <p className="text-xs text-gray-400 mt-1">
-            Your account exists but is not linked to any shop.
+          <p className="text-xs text-[#A399C2] mt-1">
+            Your account exists but isn&apos;t linked to a shop yet.
           </p>
         </div>
 
         {success ? (
           <div className="text-center">
-            <p className="text-green-700 font-semibold text-sm bg-green-50 border border-green-200 rounded-xl p-4">
+            <p className="text-emerald-800 font-semibold text-sm bg-emerald-50 border border-emerald-200 rounded-2xl p-4">
               {success}
             </p>
-            <p className="text-xs text-gray-400 mt-3">The page will update automatically...</p>
+            <p className="text-xs text-[#7B7296] mt-3">Updating automatically…</p>
           </div>
         ) : mode === "choice" ? (
           <div className="space-y-3">
             <button
               onClick={() => setMode("recover")}
-              className="w-full bg-blue-700 text-white rounded-2xl py-4 font-bold text-sm shadow-md active:scale-95 transition-all"
+              className="w-full bg-[#1F124C] text-white rounded-full py-3.5 px-5 font-display font-bold text-sm shadow-md active:scale-95 transition-all flex items-center justify-center gap-2"
             >
-              🔑 I have a Shop Code (Recover)
+              <KeyRound size={16} /> I have a Shop Code
             </button>
             <button
               onClick={() => setMode("newShop")}
-              className="w-full bg-gray-800 text-white rounded-2xl py-4 font-bold text-sm shadow-md active:scale-95 transition-all"
+              className="w-full bg-[#CBB9FC] text-[#1F124C] rounded-full py-3.5 px-5 font-display font-bold text-sm active:scale-95 transition-all flex items-center justify-center gap-2"
             >
-              🏪 Create a New Shop
+              <Store size={16} /> Create a New Shop
             </button>
             <button
               onClick={logout}
-              className="w-full text-gray-500 text-sm py-2 hover:text-red-500 transition-colors"
+              className="w-full text-[#7B7296] text-xs font-semibold py-2 hover:text-rose-600 transition-colors"
             >
               Sign Out
             </button>
           </div>
         ) : mode === "recover" ? (
           <form onSubmit={handleRecover} className="space-y-4">
-            <p className="text-xs text-gray-500 text-center">
-              Enter your shop code to re-link your account and restore your data.
+            <p className="text-xs text-[#7B7296] text-center">
+              Enter your shop code to re-link your account and restore access.
             </p>
             <input
-              className="w-full border border-gray-200 rounded-xl px-4 py-3 text-center text-xl font-black tracking-widest text-blue-700 uppercase focus:outline-none focus:ring-2 focus:ring-blue-400"
+              className="w-full bg-[#F8F6FF] border border-[#E5DDFB] rounded-2xl px-4 py-3.5 text-center text-xl font-mono font-bold tracking-widest text-[#1F124C] uppercase focus:outline-none focus:ring-2 focus:ring-[#6342D8]/30"
               placeholder="SHOP CODE"
               value={shopCode}
               onChange={(e) => setShopCode(e.target.value.toUpperCase())}
               maxLength={6}
             />
-            {error && <p className="text-red-600 text-xs text-center">{error}</p>}
+            {error && <p className="text-rose-600 text-xs text-center font-medium">{error}</p>}
             <button
               type="submit"
               disabled={loading}
-              className="w-full bg-blue-700 text-white rounded-2xl py-3 font-bold text-sm disabled:opacity-50"
+              className="w-full bg-[#1F124C] text-white rounded-full py-3.5 font-display font-bold text-sm disabled:opacity-50"
             >
               {loading ? "Recovering..." : "Recover Account"}
             </button>
             <button
               type="button"
               onClick={() => { setMode("choice"); setError(""); }}
-              className="w-full text-gray-400 text-sm py-1"
+              className="w-full text-[#7B7296] text-xs font-semibold py-1"
             >
               ← Back
             </button>
           </form>
         ) : (
           <form onSubmit={handleNewShop} className="space-y-4">
-            <p className="text-xs text-gray-500 text-center">
-              Start fresh with a new shop. This creates a new shop code.
+            <p className="text-xs text-[#7B7296] text-center">
+              Start fresh with a new shop. This generates a new shop code.
             </p>
             <input
-              className="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-400"
+              className="w-full bg-[#F8F6FF] border border-[#E5DDFB] rounded-2xl px-4 py-3.5 text-sm text-[#1F124C] focus:outline-none focus:ring-2 focus:ring-[#6342D8]/30"
               placeholder="Shop Name (e.g. Rahul Mobile Repair)"
               value={shopName}
               onChange={(e) => setShopName(e.target.value)}
             />
-            {error && <p className="text-red-600 text-xs text-center">{error}</p>}
+            {error && <p className="text-rose-600 text-xs text-center font-medium">{error}</p>}
             <button
               type="submit"
               disabled={loading}
-              className="w-full bg-gray-800 text-white rounded-2xl py-3 font-bold text-sm disabled:opacity-50"
+              className="w-full bg-[#1F124C] text-white rounded-full py-3.5 font-display font-bold text-sm disabled:opacity-50"
             >
               {loading ? "Creating..." : "Create New Shop"}
             </button>
             <button
               type="button"
               onClick={() => { setMode("choice"); setError(""); }}
-              className="w-full text-gray-400 text-sm py-1"
+              className="w-full text-[#7B7296] text-xs font-semibold py-1"
             >
               ← Back
             </button>

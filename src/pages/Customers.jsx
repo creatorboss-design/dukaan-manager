@@ -5,6 +5,7 @@ import { useApp } from "../contexts/AppContext";
 import { t } from "../utils/translations";
 import PageWrapper from "../components/layout/PageWrapper";
 import Modal from "../components/shared/Modal";
+import StatusBadge from "../components/shared/StatusBadge";
 import { Search, ShieldCheck, ShieldX, Wrench, Package, Smartphone } from "lucide-react";
 
 function WarrantyStatus({ repair }) {
@@ -14,15 +15,13 @@ function WarrantyStatus({ repair }) {
   expiryDate.setDate(expiryDate.getDate() + Number(repair.warrantyDays));
   const valid = expiryDate > new Date();
   return (
-    <div className={`flex items-center gap-1 text-xs ${valid ? "text-green-600" : "text-red-500"}`}>
-      {valid ? <ShieldCheck size={14} /> : <ShieldX size={14} />}
+    <div className={`flex items-center gap-1 text-[11px] font-semibold mt-1.5 ${valid ? "text-emerald-600" : "text-rose-500"}`}>
+      {valid ? <ShieldCheck size={13} /> : <ShieldX size={13} />}
       {valid ? `Warranty valid till ${expiryDate.toLocaleDateString("en-IN")}` : "Warranty expired"}
     </div>
   );
 }
 
-// Sorts any array of records by their createdAt Firestore timestamp, newest first.
-// Records with no createdAt (shouldn't normally happen) sort last.
 function byNewest(records) {
   return [...records].sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
 }
@@ -35,10 +34,6 @@ export default function Customers() {
   const [search, setSearch] = useState("");
   const [selected, setSelected] = useState(null);
 
-  // Build a unified customer directory keyed by phone number, merging repair
-  // customers, inventory-sale customers, and phone-sale buyers. A person who
-  // shows up in more than one source (e.g. they got a repair AND bought a
-  // phone) is combined into a single customer entry with a combined history.
   const customers = useMemo(() => {
     const map = {};
 
@@ -74,8 +69,6 @@ export default function Customers() {
     !search || c.name?.toLowerCase().includes(search.toLowerCase()) || c.phone?.includes(search)
   ), [customers, search]);
 
-  // Total interaction count across all three sources, used for both the
-  // list badge and sorting "most recent activity" for the selected customer.
   const totalInteractions = (c) => c.repairs.length + c.sales.length + c.phoneSales.length;
 
   const selectedRepairs = useMemo(() => selected ? byNewest(selected.repairs) : [], [selected]);
@@ -84,69 +77,102 @@ export default function Customers() {
 
   return (
     <PageWrapper title={t("customers", lang)}>
-      <div className="py-4">
-        <div className="relative mb-4">
-          <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
-          <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder={t("search", lang)}
-            className="w-full pl-9 pr-4 py-3 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-400 bg-white" />
+      <div className="pt-2 space-y-4">
+        <div className="relative">
+          <Search size={16} className="absolute left-4 top-1/2 -translate-y-1/2 text-[#7B7296]" />
+          <input
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder={`${t("search", lang)} name or phone…`}
+            className="w-full pl-10 pr-4 py-3 bg-[#F4F0FF] border border-[#E5DDFB] rounded-full text-sm text-[#1F124C] placeholder:text-[#9A90B8] focus:outline-none focus:ring-2 focus:ring-[#6342D8]/30"
+          />
         </div>
 
-        <p className="text-xs text-gray-400 mb-3">{customers.length} customers</p>
+        <p className="text-xs font-semibold text-[#7B7296] px-1">{customers.length} customers</p>
 
-        <div className="space-y-2">
+        <div className="space-y-2.5">
           {filtered.map((c) => {
             const lastRepair = c.repairs.length ? byNewest(c.repairs)[0] : null;
             return (
-              <button key={c.phone} onClick={() => setSelected(c)} className="w-full bg-white rounded-2xl p-4 shadow-sm border border-gray-100 text-left hover:border-blue-200 transition-colors">
-                <div className="flex justify-between items-start">
+              <button
+                key={c.phone}
+                onClick={() => setSelected(c)}
+                className="w-full bg-[#F4F0FF] border border-[#E5DDFB] rounded-3xl p-4 text-left hover:shadow-md hover:border-[#CBB9FC] active:scale-[0.99] transition-all duration-200 cv-auto animate-card-reveal"
+              >
+                <div className="flex justify-between items-start gap-2">
                   <div>
-                    <p className="font-bold text-gray-800">{c.name || "Unknown"}</p>
-                    <p className="text-sm text-gray-400">{c.phone}</p>
+                    <p className="font-display font-extrabold text-[#1F124C] text-base">{c.name || "Unknown"}</p>
+                    <p className="text-xs text-[#7B7296] mt-0.5">{c.phone}</p>
                   </div>
-                  <span className="bg-blue-50 text-blue-600 text-xs font-semibold px-2 py-1 rounded-full">{totalInteractions(c)} interactions</span>
+                  <span className="bg-[#CBB9FC] text-[#1F124C] text-[11px] font-bold px-3 py-1 rounded-full shrink-0">
+                    {totalInteractions(c)} visits
+                  </span>
                 </div>
-                <div className="flex gap-3 mt-1.5">
+                <div className="flex flex-wrap items-center gap-3 mt-2.5">
                   {c.repairs.length > 0 && (
-                    <span className="flex items-center gap-1 text-xs text-gray-400"><Wrench size={12} /> {c.repairs.length}</span>
+                    <span className="flex items-center gap-1 text-xs font-semibold text-[#1F124C] bg-white px-2.5 py-1 rounded-full border border-[#ECE6FC]">
+                      <Wrench size={11} className="text-[#6342D8]" /> {c.repairs.length}
+                    </span>
                   )}
                   {c.sales.length > 0 && (
-                    <span className="flex items-center gap-1 text-xs text-gray-400"><Package size={12} /> {c.sales.length}</span>
+                    <span className="flex items-center gap-1 text-xs font-semibold text-[#1F124C] bg-white px-2.5 py-1 rounded-full border border-[#ECE6FC]">
+                      <Package size={11} className="text-[#6342D8]" /> {c.sales.length}
+                    </span>
                   )}
                   {c.phoneSales.length > 0 && (
-                    <span className="flex items-center gap-1 text-xs text-gray-400"><Smartphone size={12} /> {c.phoneSales.length}</span>
+                    <span className="flex items-center gap-1 text-xs font-semibold text-[#1F124C] bg-white px-2.5 py-1 rounded-full border border-[#ECE6FC]">
+                      <Smartphone size={11} className="text-[#6342D8]" /> {c.phoneSales.length}
+                    </span>
                   )}
                 </div>
-                {lastRepair && <p className="text-xs text-gray-400 mt-1">Last repair: {lastRepair.issue} • {lastRepair.status}</p>}
+                {lastRepair && (
+                  <p className="text-xs text-[#7B7296] mt-2">
+                    Last repair: <strong className="text-[#1F124C]">{lastRepair.issue}</strong> • {lastRepair.status}
+                  </p>
+                )}
               </button>
             );
           })}
         </div>
 
         {filtered.length === 0 && (
-          <div className="text-center py-12 text-gray-400">
-            <div className="text-5xl mb-3">👥</div>
-            <p>Customers appear here automatically from repairs, sales, and phone purchases</p>
+          <div className="bg-[#F4F0FF] border border-[#E5DDFB] rounded-3xl text-center py-12 px-6">
+            <div className="w-14 h-14 rounded-2xl bg-white flex items-center justify-center text-3xl mx-auto mb-3 shadow-xs">
+              👥
+            </div>
+            <p className="font-display font-bold text-[#1F124C] text-sm">No customers yet</p>
+            <p className="text-xs text-[#7B7296] mt-1">
+              Customers appear here automatically from repairs, sales, and phone purchases.
+            </p>
           </div>
         )}
       </div>
 
       <Modal open={!!selected} onClose={() => setSelected(null)} title={selected?.name || "Customer"}>
         {selected && (
-          <div>
-            <p className="text-sm text-gray-500 mb-1">📞 {selected.phone}</p>
-            <p className="text-sm text-blue-600 font-medium mb-4">{totalInteractions(selected)} total interactions</p>
+          <div className="space-y-4">
+            <div className="bg-[#F4F0FF] border border-[#E5DDFB] rounded-2xl p-3.5 flex items-center justify-between">
+              <p className="text-sm font-semibold text-[#1F124C]">📞 {selected.phone}</p>
+              <span className="bg-[#1F124C] text-white text-xs font-bold px-3 py-1 rounded-full">
+                {totalInteractions(selected)} total
+              </span>
+            </div>
 
             {selectedRepairs.length > 0 && (
-              <div className="mb-4">
-                <h3 className="font-bold text-gray-800 mb-2 flex items-center gap-2"><Wrench size={16} /> {t("repairHistory", lang)}</h3>
+              <div>
+                <h3 className="font-display font-bold text-sm text-[#1F124C] mb-2 flex items-center gap-2">
+                  <Wrench size={15} className="text-[#6342D8]" /> {t("repairHistory", lang)}
+                </h3>
                 <div className="space-y-2">
                   {selectedRepairs.map((r) => (
-                    <div key={r.id} className="bg-gray-50 rounded-xl p-3">
-                      <div className="flex justify-between mb-1">
-                        <p className="font-semibold text-gray-800 text-sm">{r.deviceModel}</p>
-                        <span className={`text-xs px-2 py-0.5 rounded-full font-semibold ${r.status === "Delivered" ? "bg-gray-100 text-gray-500" : "bg-blue-100 text-blue-700"}`}>{r.status}</span>
+                    <div key={r.id} className="bg-[#F8F6FF] border border-[#E5DDFB] rounded-2xl p-3">
+                      <div className="flex justify-between items-center mb-1">
+                        <p className="font-display font-bold text-[#1F124C] text-sm">{r.deviceModel}</p>
+                        <StatusBadge status={r.status} />
                       </div>
-                      <p className="text-xs text-gray-600">{r.issue} • {formatINR(r.estimatedCost)}</p>
+                      <p className="text-xs text-[#7B7296]">
+                        {r.issue} • <strong className="text-[#1F124C]">{formatINR(r.estimatedCost)}</strong>
+                      </p>
                       <WarrantyStatus repair={r} />
                     </div>
                   ))}
@@ -155,16 +181,20 @@ export default function Customers() {
             )}
 
             {selectedSales.length > 0 && (
-              <div className="mb-4">
-                <h3 className="font-bold text-gray-800 mb-2 flex items-center gap-2"><Package size={16} /> Purchase History</h3>
+              <div>
+                <h3 className="font-display font-bold text-sm text-[#1F124C] mb-2 flex items-center gap-2">
+                  <Package size={15} className="text-[#6342D8]" /> Purchase History
+                </h3>
                 <div className="space-y-2">
                   {selectedSales.map((s) => (
-                    <div key={s.id} className="bg-gray-50 rounded-xl p-3">
-                      <div className="flex justify-between mb-1">
-                        <p className="font-semibold text-gray-800 text-sm">{s.itemName}</p>
-                        <span className="text-xs text-gray-500">Qty {s.quantitySold}</span>
+                    <div key={s.id} className="bg-[#F8F6FF] border border-[#E5DDFB] rounded-2xl p-3 flex justify-between items-center">
+                      <div>
+                        <p className="font-display font-bold text-[#1F124C] text-sm">{s.itemName}</p>
+                        <p className="text-xs text-[#7B7296]">{formatINR(s.salePrice)} each</p>
                       </div>
-                      <p className="text-xs text-gray-600">{formatINR(s.salePrice)} each</p>
+                      <span className="text-xs font-bold bg-[#EAE3FF] text-[#1F124C] px-2.5 py-1 rounded-full">
+                        Qty {s.quantitySold}
+                      </span>
                     </div>
                   ))}
                 </div>
@@ -173,12 +203,19 @@ export default function Customers() {
 
             {selectedPhoneSales.length > 0 && (
               <div>
-                <h3 className="font-bold text-gray-800 mb-2 flex items-center gap-2"><Smartphone size={16} /> Phones Purchased</h3>
+                <h3 className="font-display font-bold text-sm text-[#1F124C] mb-2 flex items-center gap-2">
+                  <Smartphone size={15} className="text-[#6342D8]" /> Phones Purchased
+                </h3>
                 <div className="space-y-2">
                   {selectedPhoneSales.map((p) => (
-                    <div key={p.id} className="bg-gray-50 rounded-xl p-3">
-                      <p className="font-semibold text-gray-800 text-sm">{p.brand} {p.model}</p>
-                      <p className="text-xs text-gray-600">{formatINR(p.salePrice)} • {p.condition}</p>
+                    <div key={p.id} className="bg-[#F8F6FF] border border-[#E5DDFB] rounded-2xl p-3 flex justify-between items-center">
+                      <div>
+                        <p className="font-display font-bold text-[#1F124C] text-sm">{p.brand} {p.model}</p>
+                        <p className="text-xs text-[#7B7296]">{p.condition}</p>
+                      </div>
+                      <span className="font-display font-bold text-sm text-[#1F124C] tabular-nums">
+                        {formatINR(p.salePrice)}
+                      </span>
                     </div>
                   ))}
                 </div>

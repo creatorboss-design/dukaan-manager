@@ -1,4 +1,5 @@
-﻿import { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
+import { WifiOff } from "lucide-react";
 
 export default function OfflineBanner() {
   const [offline, setOffline] = useState(!navigator.onLine);
@@ -13,8 +14,11 @@ export default function OfflineBanner() {
 
   if (!offline) return null;
   return (
-    <div className="bg-amber-400 text-amber-900 text-center text-sm py-1 px-3 font-medium">
-      ⚠ Offline — data will sync when connection returns
+    <div className="max-w-2xl mx-auto w-full px-4 pb-2">
+      <div className="bg-amber-100 border border-amber-300 text-amber-900 rounded-full text-center text-xs py-1.5 px-3 font-semibold flex items-center justify-center gap-1.5 shadow-xs">
+        <WifiOff size={13} />
+        <span>Offline — changes will sync automatically when connected</span>
+      </div>
     </div>
   );
 }

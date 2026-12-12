@@ -10,7 +10,7 @@ import { t } from "../utils/translations";
 import PageWrapper from "../components/layout/PageWrapper";
 import Input from "../components/shared/Input";
 import BigButton from "../components/shared/BigButton";
-import { Download, Globe, Shield } from "lucide-react";
+import { Download, Globe, Shield, Users } from "lucide-react";
 
 export default function Settings() {
   const { lang, toggleLang, shopSettings, saveSettings } = useApp();
@@ -51,81 +51,108 @@ export default function Settings() {
 
   return (
     <PageWrapper title="Settings">
-      <div className="py-4 space-y-4">
-        {/* Shop Settings */}
-        <div className="bg-white rounded-2xl p-4 shadow-sm">
-          <h2 className="font-bold text-gray-800 mb-3">🏪 Shop Details</h2>
+      <div className="pt-2 space-y-4">
+        {/* Shop Details */}
+        <div className="bg-[#F4F0FF] border border-[#E5DDFB] rounded-3xl p-5">
+          <h2 className="font-display font-extrabold text-[#1F124C] text-base mb-4">🏪 Shop Details</h2>
           <form onSubmit={handleSave}>
             <Input label={t("shopName", lang)} value={form.shopName} onChange={set("shopName")} />
             <Input label={t("gst", lang)} value={form.gst} onChange={set("gst")} placeholder="Optional" />
             {form.gst && (
-              <p className="text-xs text-gray-400 -mt-2 mb-3">
-                Invoices will show a Tax Invoice with CGST/SGST split (assumes intra-state supply, 18% total). This is a helper, not a substitute for advice from your accountant — please verify against your actual GST filing requirements.
+              <p className="text-[11px] text-[#7B7296] -mt-1.5 mb-3 px-1 leading-relaxed">
+                Invoices will show a Tax Invoice with CGST/SGST split (assumes intra-state supply, 18% total). Verify against your actual GST filing requirements.
               </p>
             )}
             <Input label={t("branch", lang)} value={form.branch} onChange={set("branch")} />
-            <Input label={`Default ${t("warranty", lang)} (${t("days", lang)})`} type="number" value={form.warrantyDays} onChange={set("warrantyDays")} />
-            <BigButton type="submit" variant={saved ? "success" : "primary"}>
+            <Input
+              label={`Default ${t("warranty", lang)} (${t("days", lang)})`}
+              type="number"
+              value={form.warrantyDays}
+              onChange={set("warrantyDays")}
+            />
+            <BigButton type="submit" variant={saved ? "success" : "primary"} className="mt-1">
               {saved ? "✓ Saved!" : "Save Settings"}
             </BigButton>
           </form>
         </div>
 
         {/* Language */}
-        <div className="bg-white rounded-2xl p-4 shadow-sm flex items-center justify-between">
+        <div className="bg-[#F4F0FF] border border-[#E5DDFB] rounded-3xl p-4 flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <Globe size={20} className="text-blue-600" />
+            <div className="w-10 h-10 rounded-2xl bg-white flex items-center justify-center text-[#6342D8] shadow-xs">
+              <Globe size={19} />
+            </div>
             <div>
-              <p className="font-semibold text-gray-800">Language</p>
-              <p className="text-xs text-gray-400">Currently: {lang === "en" ? "English" : "हिंदी"}</p>
+              <p className="font-display font-bold text-sm text-[#1F124C]">Language</p>
+              <p className="text-xs text-[#7B7296]">Currently: {lang === "en" ? "English" : "हिंदी"}</p>
             </div>
           </div>
-          <button onClick={toggleLang} className="bg-blue-50 text-blue-700 px-4 py-2 rounded-xl text-sm font-semibold hover:bg-blue-100">
+          <button
+            onClick={toggleLang}
+            className="bg-[#CBB9FC] text-[#1F124C] px-4 py-2 rounded-full text-xs font-display font-bold hover:bg-[#BCA5FA] active:scale-95 transition-all"
+          >
             {lang === "en" ? "हिंदी" : "English"}
           </button>
         </div>
 
         {/* Role Info */}
-        <div className="bg-white rounded-2xl p-4 shadow-sm flex items-center gap-3">
-          <Shield size={20} className="text-blue-600" />
-          <div>
-            <p className="font-semibold text-gray-800">{userProfile?.name || "User"}</p>
-            <p className="text-xs text-gray-400">Role: <span className="capitalize font-medium text-blue-600">{userProfile?.role || "staff"}</span></p>
+        <div className="bg-[#F4F0FF] border border-[#E5DDFB] rounded-3xl p-4 flex items-center justify-between">
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-2xl bg-white flex items-center justify-center text-[#6342D8] shadow-xs">
+              <Shield size={19} />
+            </div>
+            <div>
+              <p className="font-display font-bold text-sm text-[#1F124C]">{userProfile?.name || "User"}</p>
+              <p className="text-xs text-[#7B7296]">{userProfile?.email}</p>
+            </div>
           </div>
+          <span className="bg-[#1F124C] text-white text-[11px] font-bold uppercase tracking-wider px-3 py-1 rounded-full">
+            {userProfile?.role || "staff"}
+          </span>
         </div>
 
-        {/* Backup */}
+        {/* Backup & Team */}
         {isOwner && (
-          <div className="bg-white rounded-2xl p-4 shadow-sm">
-            <h2 className="font-bold text-gray-800 mb-3">💾 Data & Team</h2>
-            <Link to="/team" className="w-full flex items-center justify-center gap-2 bg-blue-100 text-blue-800 rounded-xl py-3 font-semibold text-sm hover:bg-blue-200 mb-3">
-              👥 Manage Staff Approvals
+          <div className="bg-[#F4F0FF] border border-[#E5DDFB] rounded-3xl p-5 space-y-3">
+            <h2 className="font-display font-extrabold text-[#1F124C] text-base">💾 Data & Team</h2>
+            <Link
+              to="/team"
+              className="w-full flex items-center justify-center gap-2 bg-[#CBB9FC] text-[#1F124C] rounded-full py-3 font-display font-bold text-sm hover:bg-[#BCA5FA] transition-colors"
+            >
+              <Users size={16} /> Manage Staff Approvals
             </Link>
-            <button onClick={exportAll} className="w-full flex items-center justify-center gap-2 bg-gray-800 text-white rounded-xl py-3 font-semibold text-sm hover:bg-gray-900">
-              <Download size={18} /> Export All Data (CSV)
+            <button
+              onClick={exportAll}
+              className="w-full flex items-center justify-center gap-2 bg-[#1F124C] text-white rounded-full py-3 font-display font-bold text-sm hover:bg-[#311F73] transition-colors shadow-md"
+            >
+              <Download size={16} /> Export All Data (CSV)
             </button>
-            <div className="grid grid-cols-2 gap-2 mt-2">
-              <button onClick={() => exportToCSV(repairs, "repairs")} className="text-sm text-gray-600 border border-gray-200 rounded-xl py-2 hover:bg-gray-50">Repairs</button>
-              <button onClick={() => exportToCSV(inventory, "inventory")} className="text-sm text-gray-600 border border-gray-200 rounded-xl py-2 hover:bg-gray-50">Inventory</button>
-              <button onClick={() => exportToCSV(phones, "phones")} className="text-sm text-gray-600 border border-gray-200 rounded-xl py-2 hover:bg-gray-50">Phones</button>
-              <button onClick={() => exportToCSV(cashbook, "cashbook")} className="text-sm text-gray-600 border border-gray-200 rounded-xl py-2 hover:bg-gray-50">Cash Book</button>
-              <button onClick={() => exportToCSV(credits, "udhaar_credit_tracker")} className="text-sm text-gray-600 border border-gray-200 rounded-xl py-2 hover:bg-gray-50">Udhaar</button>
-              <button onClick={() => exportToCSV(suppliers, "suppliers")} className="text-sm text-gray-600 border border-gray-200 rounded-xl py-2 hover:bg-gray-50">Suppliers</button>
+            <div className="grid grid-cols-2 gap-2 pt-1">
+              <button onClick={() => exportToCSV(repairs, "repairs")} className="text-xs font-semibold text-[#1F124C] bg-white border border-[#E2DCF8] rounded-full py-2 hover:bg-[#EAE3FF]">Repairs</button>
+              <button onClick={() => exportToCSV(inventory, "inventory")} className="text-xs font-semibold text-[#1F124C] bg-white border border-[#E2DCF8] rounded-full py-2 hover:bg-[#EAE3FF]">Inventory</button>
+              <button onClick={() => exportToCSV(phones, "phones")} className="text-xs font-semibold text-[#1F124C] bg-white border border-[#E2DCF8] rounded-full py-2 hover:bg-[#EAE3FF]">Phones</button>
+              <button onClick={() => exportToCSV(cashbook, "cashbook")} className="text-xs font-semibold text-[#1F124C] bg-white border border-[#E2DCF8] rounded-full py-2 hover:bg-[#EAE3FF]">Cash Book</button>
+              <button onClick={() => exportToCSV(credits, "udhaar_credit_tracker")} className="text-xs font-semibold text-[#1F124C] bg-white border border-[#E2DCF8] rounded-full py-2 hover:bg-[#EAE3FF]">Udhaar</button>
+              <button onClick={() => exportToCSV(suppliers, "suppliers")} className="text-xs font-semibold text-[#1F124C] bg-white border border-[#E2DCF8] rounded-full py-2 hover:bg-[#EAE3FF]">Suppliers</button>
             </div>
           </div>
         )}
 
-        {/* PWA Install Instructions — only relevant when running in a mobile
-            browser, not inside the already-installed native app. */}
         {!Capacitor.isNativePlatform() && (
-          <div className="bg-blue-50 border border-blue-200 rounded-2xl p-4">
-            <h2 className="font-bold text-blue-800 mb-2">📲 Install on Phone</h2>
-            <p className="text-sm text-blue-700 mb-2"><strong>Android (Chrome):</strong> Tap menu → &quot;Add to Home Screen&quot;</p>
-            <p className="text-sm text-blue-700"><strong>iPhone (Safari):</strong> Tap Share → &quot;Add to Home Screen&quot;</p>
+          <div className="bg-[#EAE3FF] border border-[#D7CBF9] rounded-3xl p-4">
+            <h2 className="font-display font-bold text-[#1F124C] text-sm mb-2">📲 Install on Phone</h2>
+            <p className="text-xs text-[#5E547D] mb-1">
+              <strong className="text-[#1F124C]">Android (Chrome):</strong> Tap menu → &quot;Add to Home Screen&quot;
+            </p>
+            <p className="text-xs text-[#5E547D]">
+              <strong className="text-[#1F124C]">iPhone (Safari):</strong> Tap Share → &quot;Add to Home Screen&quot;
+            </p>
           </div>
         )}
 
-        <p className="text-center text-xs text-gray-400 pb-2">Dukaan Manager v1.0 • Powered by Firebase</p>
+        <p className="text-center text-xs text-[#9A90B8] pb-2 font-medium">
+          Dukaan Manager v1.1.2 • Powered by Firebase
+        </p>
       </div>
     </PageWrapper>
   );

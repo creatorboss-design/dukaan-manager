@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { Download, X } from "lucide-react";
+import { Download, RefreshCw, X } from "lucide-react";
+import { Capacitor } from "@capacitor/core";
 import { useAppUpdateCheck } from "../../hooks/useAppUpdateCheck";
 import Modal from "./Modal";
 import BigButton from "./BigButton";
@@ -7,62 +8,117 @@ import { downloadAndInstallUpdate } from "../../utils/appUpdate";
 import { useToast } from "../../contexts/ToastContext";
 
 export default function UpdateBanner() {
-  const { updateAvailable, latest, currentVersionName } = useAppUpdateCheck();
+  const { updateAvailable, latest, currentVersionName } =
+    useAppUpdateCheck();
+
   const [dismissed, setDismissed] = useState(false);
   const [modalOpen, setModalOpen] = useState(false);
   const [installing, setInstalling] = useState(false);
   const [progress, setProgress] = useState(0);
   const { showToast } = useToast();
 
-  if (!updateAvailable || dismissed) return null;
+  if (!updateAvailable || dismissed || !latest) return null;
+
+  const isAndroid = Capacitor.isNativePlatform();
 
   const handleUpdate = async () => {
+    // Website: clear cached SW assets so reload always fetches the latest deployed build.
+    if (!isAndroid) {
+      try {
+        if ("caches" in window) {
+          const keys = await caches.keys();
+          await Promise.all(keys.map((k) => caches.delete(k)));
+        }
+        if ("serviceWorker" in navigator) {
+          const regs = await navigator.serviceWorker.getRegistrations();
+          await Promise.all(regs.map((r) => r.update()));
+        }
+      } catch (err) {
+        console.warn("Cache clear before reload failed:", err);
+      }
+      window.location.reload();
+      return;
+    }
+
+    // Android: download and install the latest APK.
     setInstalling(true);
+
     try {
-      await downloadAndInstallUpdate(latest.apkUrl, (pct) => setProgress(pct));
-      // If we get here, the native installer prompt has been handed the
-      // file and shown to the user — there's nothing more for this screen
-      // to do; the OS takes over from here.
+      await downloadAndInstallUpdate(
+        latest.apkUrl,
+        (pct) => setProgress(pct)
+      );
     } catch (err) {
       console.error("Update failed:", err);
-      showToast(err.message || "Update failed. Please try again.", "error");
+      showToast(
+        err.message || "Update failed. Please try again.",
+        "error"
+      );
       setInstalling(false);
     }
   };
 
   return (
     <>
-      <div className="fixed top-0 left-0 right-0 z-40 bg-blue-700 text-white px-4 py-2.5 flex items-center justify-between shadow-md safe-area-pt">
-        <button onClick={() => setModalOpen(true)} className="flex items-center gap-2 text-sm font-medium flex-1 text-left">
-          <Download size={16} />
-          Update available (v{latest.versionName}) — tap to update
+      <div className="sticky top-0 left-0 right-0 z-50 bg-[#1F124C] text-white px-4 py-2.5 flex items-center justify-between shadow-md border-b border-white/10 safe-area-pt">
+        <button
+          onClick={() => setModalOpen(true)}
+          className="flex items-center gap-2 text-xs sm:text-sm font-semibold flex-1 text-left max-w-2xl mx-auto"
+        >
+          {isAndroid ? (
+            <Download size={15} className="text-[#CBB9FC] shrink-0" />
+          ) : (
+            <RefreshCw size={15} className="text-[#CBB9FC] shrink-0" />
+          )}
+          <span>Update available (v{latest.versionName}) — tap to update</span>
         </button>
-        <button onClick={() => setDismissed(true)} className="text-blue-200 hover:text-white p-1 ml-2">
-          <X size={16} />
+
+        <button
+          onClick={() => setDismissed(true)}
+          className="text-[#C5B9EE] hover:text-white p-1 ml-2 shrink-0"
+          aria-label="Dismiss update banner"
+        >
+          <X size={15} />
         </button>
       </div>
 
-      <Modal open={modalOpen} onClose={() => !installing && setModalOpen(false)} title={`Update to v${latest.versionName}`}>
+      <Modal
+        open={modalOpen}
+        onClose={() => !installing && setModalOpen(false)}
+        title={`Update to v${latest.versionName}`}
+      >
         <div>
-          <p className="text-sm text-gray-500 mb-1">You're on v{currentVersionName}</p>
+          <p className="text-sm text-[#7B7296] mb-1">
+            You&apos;re currently on v{currentVersionName}
+          </p>
+
           {latest.releaseNotes && (
-            <div className="bg-gray-50 rounded-xl p-3 my-3 text-sm text-gray-700 whitespace-pre-line">
+            <div className="bg-[#F4F0FF] border border-[#E5DDFB] rounded-2xl p-3.5 my-3 text-sm text-[#1F124C] whitespace-pre-line">
               {latest.releaseNotes}
             </div>
           )}
 
           {installing ? (
             <div className="mt-4">
-              <div className="w-full bg-gray-100 rounded-full h-2 overflow-hidden">
-                <div className="bg-blue-700 h-2 rounded-full transition-all" style={{ width: `${progress}%` }} />
+              <div className="w-full bg-[#F4F0FF] rounded-full h-2.5 overflow-hidden">
+                <div
+                  className="bg-[#6342D8] h-2.5 rounded-full transition-all"
+                  style={{ width: `${progress}%` }}
+                />
               </div>
-              <p className="text-xs text-gray-400 text-center mt-2">
-                {progress < 100 ? `Downloading… ${progress}%` : "Opening installer…"}
+
+              <p className="text-xs text-[#7B7296] text-center mt-2 font-medium">
+                {progress < 100
+                  ? `Downloading… ${progress}%`
+                  : "Opening installer…"}
               </p>
             </div>
           ) : (
-            <BigButton onClick={handleUpdate} className="w-full mt-2">
-              Update Now
+            <BigButton
+              onClick={handleUpdate}
+              className="w-full mt-2"
+            >
+              {isAndroid ? "Update Now" : "Refresh & Update"}
             </BigButton>
           )}
         </div>

@@ -2,7 +2,6 @@ import { useState, useMemo, useEffect } from "react";
 import { openExternal } from "../utils/openExternal";
 import { toPositiveNumber } from "../utils/validation";
 import { formatINR } from "../utils/formatCurrency";
-import { friendlyError } from "../utils/friendlyError";
 import { buildWhatsAppLink } from "../utils/whatsapp";
 import { useSearchParams } from "react-router-dom";
 import { useCollection } from "../hooks/useFirestore";
@@ -18,13 +17,16 @@ import Input from "../components/shared/Input";
 import Select from "../components/shared/Select";
 import ConfirmDialog from "../components/shared/ConfirmDialog";
 import Skeleton from "../components/shared/Skeleton";
-import { Plus, Download, TrendingUp, TrendingDown, Users, Truck, Trash2 } from "lucide-react";
+import { Plus, Download, TrendingUp, TrendingDown, Trash2 } from "lucide-react";
 
 const EXPENSE_CATEGORIES = ["Parts", "Rent", "Electricity", "Salary", "Tools", "Transport", "Other"];
 const INCOME_CATEGORIES = ["Repair", "Accessory Sale", "Phone Sale", "Other"];
 
 function EntryForm({ onSave, lang, initial }) {
-  const [form, setForm] = useState({ type: "expense", category: "Parts", amount: "", description: "", date: new Date().toISOString().split("T")[0], ...initial });
+  const [form, setForm] = useState({
+    type: "expense", category: "Parts", amount: "", description: "",
+    date: new Date().toISOString().split("T")[0], ...initial,
+  });
   const [formError, setFormError] = useState("");
   const set = (k) => (e) => setForm((f) => ({ ...f, [k]: e.target.value }));
   const cats = form.type === "income" ? INCOME_CATEGORIES : EXPENSE_CATEGORIES;
@@ -38,10 +40,20 @@ function EntryForm({ onSave, lang, initial }) {
         setFormError(err.message);
       }
     }}>
-      <div className="flex gap-2 mb-3">
+      <div className="flex gap-2 mb-4 bg-[#F4F0FF] p-1.5 rounded-full border border-[#E5DDFB]">
         {["income", "expense"].map((tp) => (
-          <button key={tp} type="button" onClick={() => setForm((f) => ({ ...f, type: tp, category: tp === "income" ? "Repair" : "Parts" }))}
-            className={`flex-1 py-3 rounded-xl font-semibold text-sm ${form.type === tp ? (tp === "income" ? "bg-green-600 text-white" : "bg-red-500 text-white") : "bg-gray-100 text-gray-600"}`}>
+          <button
+            key={tp}
+            type="button"
+            onClick={() => setForm((f) => ({ ...f, type: tp, category: tp === "income" ? "Repair" : "Parts" }))}
+            className={`flex-1 py-2.5 rounded-full font-display font-bold text-xs transition-all ${
+              form.type === tp
+                ? tp === "income"
+                  ? "bg-emerald-600 text-white shadow-sm"
+                  : "bg-rose-500 text-white shadow-sm"
+                : "text-[#7B7296] hover:text-[#1F124C]"
+            }`}
+          >
             {tp === "income" ? "💰 Income" : "💸 Expense"}
           </button>
         ))}
@@ -50,13 +62,11 @@ function EntryForm({ onSave, lang, initial }) {
       <Input label={`${t("amount", lang)} (₹)`} type="number" value={form.amount} onChange={set("amount")} required min="0" />
       <Input label={t("description", lang)} value={form.description} onChange={set("description")} placeholder="Details..." />
       <Input label="Date" type="date" value={form.date} onChange={set("date")} />
-      {formError && <p className="text-red-600 text-xs mt-1 font-medium">{formError}</p>}
+      {formError && <p className="text-rose-600 text-xs mb-3 font-medium">{formError}</p>}
       <BigButton type="submit">{t("save", lang)}</BigButton>
     </form>
   );
 }
-
-
 
 function CreditForm({ onSave, lang }) {
   const [form, setForm] = useState({ customerName: "", phone: "", amountOwed: "", dueDate: "", notes: "" });
@@ -77,7 +87,7 @@ function CreditForm({ onSave, lang }) {
       <Input label="Amount Owed (₹)" type="number" value={form.amountOwed} onChange={set("amountOwed")} required />
       <Input label="Due Date" type="date" value={form.dueDate} onChange={set("dueDate")} />
       <Input label="Notes" value={form.notes} onChange={set("notes")} />
-      {formError && <p className="text-red-600 text-xs mt-1 font-medium">{formError}</p>}
+      {formError && <p className="text-rose-600 text-xs mb-3 font-medium">{formError}</p>}
       <BigButton type="submit">{t("save", lang)}</BigButton>
     </form>
   );
@@ -101,7 +111,7 @@ function SupplierForm({ onSave, lang }) {
       <Input label={t("contact", lang)} value={form.contact} onChange={set("contact")} />
       <Input label="Pending Payment (₹)" type="number" value={form.pendingPayment} onChange={set("pendingPayment")} />
       <Input label="Notes" value={form.notes} onChange={set("notes")} />
-      {formError && <p className="text-red-600 text-xs mt-1 font-medium">{formError}</p>}
+      {formError && <p className="text-rose-600 text-xs mb-3 font-medium">{formError}</p>}
       <BigButton type="submit">{t("save", lang)}</BigButton>
     </form>
   );
@@ -112,16 +122,16 @@ export default function CashBook() {
   const { lang } = useApp();
   const { isOwner } = useAuth();
   const { showToast } = useToast();
-  const { data: entries, loading, add, update, remove } = useCollection("cashbook");
+  const { data: entries, loading, add, remove } = useCollection("cashbook");
   const { data: credits, add: addCredit, update: updateCredit, remove: removeCredit } = useCollection("credit_tracker");
-  const { data: suppliers, add: addSupplier, update: updateSupplier, remove: removeSupplier } = useCollection("suppliers");
+  const { data: suppliers, add: addSupplier, remove: removeSupplier } = useCollection("suppliers");
   const [modal, setModal] = useState(null);
   const [tab, setTab] = useState("hisab");
   const [period, setPeriod] = useState("today");
-  const [deleteData, setDeleteData] = useState(null); // { id: string, type: 'entry' | 'credit' | 'supplier' }
+  const [deleteData, setDeleteData] = useState(null);
   const [expandedId, setExpandedId] = useState(null);
 
-  const toggleExpand = (id) => setExpandedId(p => p === id ? null : id);
+  const toggleExpand = (id) => setExpandedId((p) => (p === id ? null : id));
 
   useEffect(() => {
     if (searchParams.get("expense") === "1") { setModal("entry"); setSearchParams({}); }
@@ -154,7 +164,7 @@ export default function CashBook() {
       if (deleteData.type === "credit") await removeCredit(deleteData.id);
       if (deleteData.type === "supplier") await removeSupplier(deleteData.id);
       showToast("Deleted successfully", "success");
-    } catch (e) {
+    } catch {
       showToast("Failed to delete", "error");
     }
     setDeleteData(null);
@@ -164,19 +174,26 @@ export default function CashBook() {
     try {
       await updateCredit(id, { paidStatus: true });
       showToast("Marked as paid", "success");
-    } catch (e) {
+    } catch {
       showToast("Failed to mark paid", "error");
     }
   };
 
   return (
     <PageWrapper title={t("cashbook", lang)}>
-      <div className="py-4">
-        {/* Tabs */}
-        <div className="flex gap-2 mb-4 overflow-x-auto">
+      <div className="pt-2 space-y-4">
+        {/* Top Section Tabs */}
+        <div className="flex gap-2 overflow-x-auto no-scrollbar">
           {[["hisab", "💰 Hisab"], ["udhaar", "🤝 Udhaar"], ["suppliers", "🚚 Suppliers"]].map(([key, label]) => (
-            <button key={key} onClick={() => setTab(key)}
-              className={`px-4 py-2 rounded-full text-sm font-medium whitespace-nowrap ${tab === key ? "bg-blue-700 text-white" : "bg-gray-100 text-gray-600"}`}>
+            <button
+              key={key}
+              onClick={() => setTab(key)}
+              className={`px-4 py-2 rounded-full text-xs font-display font-bold whitespace-nowrap transition-all ${
+                tab === key
+                  ? "bg-[#1F124C] text-white shadow-xs"
+                  : "bg-white border border-[#E2DCF8] text-[#1F124C] hover:bg-[#F4F0FF]"
+              }`}
+            >
               {label}
             </button>
           ))}
@@ -185,82 +202,131 @@ export default function CashBook() {
         {tab === "hisab" && (
           <>
             {/* Period filter */}
-            <div className="flex gap-2 mb-4">
+            <div className="flex gap-2 overflow-x-auto no-scrollbar">
               {[["today", t("today", lang)], ["week", t("thisWeek", lang)], ["month", t("thisMonth", lang)], ["all", "All"]].map(([key, label]) => (
-                <button key={key} onClick={() => setPeriod(key)}
-                  className={`px-3 py-1 rounded-full text-xs font-medium ${period === key ? "bg-blue-700 text-white" : "bg-gray-100 text-gray-600"}`}>{label}</button>
+                <button
+                  key={key}
+                  onClick={() => setPeriod(key)}
+                  className={`px-3.5 py-1 rounded-full text-xs font-semibold whitespace-nowrap transition-all ${
+                    period === key
+                      ? "bg-[#CBB9FC] text-[#1F124C]"
+                      : "bg-[#F4F0FF] text-[#7B7296] hover:text-[#1F124C]"
+                  }`}
+                >
+                  {label}
+                </button>
               ))}
             </div>
 
-            {/* Summary cards */}
             {isOwner && (
-              <div className="grid grid-cols-3 gap-2 mb-4">
-                <div className="bg-green-50 rounded-2xl p-3 text-center border border-green-100">
-                  <p className="text-xs text-green-600 font-medium">Income</p>
-                  <p className="text-lg font-bold text-green-700">{formatINR(totals.income)}</p>
+              <div className="grid grid-cols-3 gap-2.5">
+                <div className="bg-emerald-50 border border-emerald-200 rounded-3xl p-3.5 text-center">
+                  <p className="text-[11px] text-emerald-700 font-semibold">Income</p>
+                  <p className="font-display text-base sm:text-lg font-extrabold text-emerald-800 tabular-nums mt-0.5">
+                    {formatINR(totals.income)}
+                  </p>
                 </div>
-                <div className="bg-red-50 rounded-2xl p-3 text-center border border-red-100">
-                  <p className="text-xs text-red-600 font-medium">Expense</p>
-                  <p className="text-lg font-bold text-red-700">{formatINR(totals.expense)}</p>
+                <div className="bg-rose-50 border border-rose-200 rounded-3xl p-3.5 text-center">
+                  <p className="text-[11px] text-rose-700 font-semibold">Expense</p>
+                  <p className="font-display text-base sm:text-lg font-extrabold text-rose-700 tabular-nums mt-0.5">
+                    {formatINR(totals.expense)}
+                  </p>
                 </div>
-                <div className={`rounded-2xl p-3 text-center border ${totals.profit >= 0 ? "bg-blue-50 border-blue-100" : "bg-amber-50 border-amber-100"}`}>
-                  <p className={`text-xs font-medium ${totals.profit >= 0 ? "text-blue-600" : "text-amber-600"}`}>Profit</p>
-                  <p className={`text-lg font-bold ${totals.profit >= 0 ? "text-blue-700" : "text-amber-700"}`}>{formatINR(totals.profit)}</p>
+                <div className={`rounded-3xl p-3.5 text-center border ${totals.profit >= 0 ? "bg-[#F4F0FF] border-[#E5DDFB]" : "bg-amber-50 border-amber-200"}`}>
+                  <p className={`text-[11px] font-semibold ${totals.profit >= 0 ? "text-[#6342D8]" : "text-amber-700"}`}>Profit</p>
+                  <p className={`font-display text-base sm:text-lg font-extrabold tabular-nums mt-0.5 ${totals.profit >= 0 ? "text-[#1F124C]" : "text-amber-800"}`}>
+                    {formatINR(totals.profit)}
+                  </p>
                 </div>
               </div>
             )}
 
-            <div className="flex gap-2 mb-3">
-              <button onClick={() => setModal("entry")} className="flex-1 bg-blue-700 text-white rounded-xl py-3 font-semibold text-sm flex items-center justify-center gap-2 shadow-md">
+            <div className="flex gap-2">
+              <button
+                onClick={() => setModal("entry")}
+                className="flex-1 bg-[#1F124C] text-white rounded-full py-3 font-display font-bold text-sm flex items-center justify-center gap-2 shadow-md hover:bg-[#311F73] active:scale-[0.99] transition-all"
+              >
                 <Plus size={16} /> Add Entry
               </button>
-              <button onClick={() => exportToCSV(entries, "cashbook")} className="border border-gray-200 rounded-xl px-3 text-gray-500 hover:bg-gray-50">
+              <button
+                onClick={() => exportToCSV(entries, "cashbook")}
+                title={t("export", lang)}
+                className="w-11 h-11 rounded-full bg-[#F4F0FF] border border-[#E5DDFB] text-[#1F124C] flex items-center justify-center hover:bg-[#EAE3FF] transition-colors shrink-0"
+              >
                 <Download size={18} />
               </button>
             </div>
 
-            <div className="space-y-2">
+            <div className="space-y-2.5">
               {loading ? (
                 <Skeleton count={4} />
-              ) : filtered.sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0)).map((e) => (
-                <div key={e.id} onClick={() => toggleExpand(e.id)} className="bg-white rounded-xl p-3 shadow-sm border border-gray-100 flex flex-col gap-2 cursor-pointer transition-colors hover:bg-gray-50">
-                  <div className="flex items-center gap-3">
-                    <div className={`p-2 rounded-xl ${e.type === "income" ? "bg-green-100" : "bg-red-100"}`}>
-                      {e.type === "income" ? <TrendingUp size={16} className="text-green-600" /> : <TrendingDown size={16} className="text-red-600" />}
-                    </div>
-                    <div className="flex-1">
-                      <p className="text-sm font-semibold text-gray-800">{e.category}</p>
-                      <p className="text-xs text-gray-400">{e.date || (e.createdAt?.toDate?.()?.toLocaleDateString("en-IN") || "")}</p>
-                    </div>
-                    <p className={`font-bold mr-3 ${e.type === "income" ? "text-green-600" : "text-red-500"}`}>
-                      {e.type === "income" ? "+" : "-"}{formatINR(e.amount)}
-                    </p>
-                    {isOwner && (
-                      <button onClick={(ev) => { ev.stopPropagation(); setDeleteData({ id: e.id, type: "entry" }); }} className="text-gray-400 hover:text-red-500 p-1">
-                        <Trash2 size={16} />
-                      </button>
-                    )}
-                  </div>
-                  {expandedId === e.id && e.description && (
-                    <div className="mt-1 pt-2 border-t border-gray-100 text-sm text-gray-600">
-                      <strong>Notes:</strong> {e.description}
-                    </div>
-                  )}
+              ) : filtered.length === 0 ? (
+                <div className="bg-[#F4F0FF] border border-[#E5DDFB] rounded-3xl text-center py-10">
+                  <p className="font-display font-bold text-sm text-[#7B7296]">{t("noData", lang)}</p>
                 </div>
-              ))}
+              ) : (
+                [...filtered]
+                  .sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0))
+                  .map((e) => (
+                    <div
+                      key={e.id}
+                      onClick={() => toggleExpand(e.id)}
+                      className="bg-[#F4F0FF] border border-[#E5DDFB] rounded-3xl p-3.5 flex flex-col gap-2 cursor-pointer hover:bg-[#EFE9FE] transition-colors cv-auto animate-card-reveal"
+                    >
+                      <div className="flex items-center gap-3">
+                        <div className={`w-10 h-10 rounded-2xl flex items-center justify-center shrink-0 ${e.type === "income" ? "bg-emerald-100 text-emerald-700" : "bg-rose-100 text-rose-600"}`}>
+                          {e.type === "income" ? <TrendingUp size={17} /> : <TrendingDown size={17} />}
+                        </div>
+                        <div className="flex-1 min-w-0">
+                          <p className="font-display font-bold text-sm text-[#1F124C] truncate">{e.category}</p>
+                          <p className="text-[11px] text-[#7B7296]">
+                            {e.date || (e.createdAt?.toDate?.()?.toLocaleDateString("en-IN") || "")}
+                          </p>
+                        </div>
+                        <p className={`font-display font-extrabold text-sm tabular-nums ${e.type === "income" ? "text-emerald-600" : "text-rose-600"}`}>
+                          {e.type === "income" ? "+" : "-"}{formatINR(e.amount)}
+                        </p>
+                        {isOwner && (
+                          <button
+                            onClick={(ev) => { ev.stopPropagation(); setDeleteData({ id: e.id, type: "entry" }); }}
+                            aria-label="Delete entry"
+                            className="text-[#7B7296] hover:text-rose-500 p-1.5 rounded-full bg-white border border-[#E5DDFB]"
+                          >
+                            <Trash2 size={14} />
+                          </button>
+                        )}
+                      </div>
+                      {expandedId === e.id && e.description && (
+                        <div className="pt-2 border-t border-[#E5DDFB] text-xs text-[#5E547D] bg-white rounded-2xl px-3 py-2 animate-pop-in">
+                          <strong className="text-[#1F124C]">Notes:</strong> {e.description}
+                        </div>
+                      )}
+                    </div>
+                  ))
+              )}
             </div>
           </>
         )}
 
         {tab === "udhaar" && (
           <>
-            <div className="bg-amber-50 border border-amber-200 rounded-2xl p-3 mb-4">
-              <p className="text-sm text-amber-800">Total Outstanding: <span className="font-bold">{formatINR(totalUdhaar)}</span></p>
+            <div className="bg-violet-hero rounded-3xl p-4 text-white flex items-center justify-between shadow-md">
+              <span className="text-xs font-semibold uppercase tracking-wider text-white/80">
+                Total Outstanding
+              </span>
+              <span className="font-display text-2xl font-extrabold tabular-nums">
+                {formatINR(totalUdhaar)}
+              </span>
             </div>
-            <button onClick={() => setModal("credit")} className="w-full bg-blue-700 text-white rounded-xl py-3 font-semibold text-sm flex items-center justify-center gap-2 shadow-md mb-3">
+
+            <button
+              onClick={() => setModal("credit")}
+              className="w-full bg-[#1F124C] text-white rounded-full py-3 font-display font-bold text-sm flex items-center justify-center gap-2 shadow-md hover:bg-[#311F73] active:scale-[0.99] transition-all"
+            >
               <Plus size={16} /> Add Udhaar Entry
             </button>
-            <div className="space-y-2">
+
+            <div className="space-y-2.5">
               {credits.map((c) => {
                 const waLink = !c.paidStatus
                   ? buildWhatsAppLink(
@@ -269,34 +335,56 @@ export default function CashBook() {
                     )
                   : null;
                 return (
-                  <div key={c.id} onClick={() => toggleExpand(c.id)} className={`bg-white rounded-xl p-3 shadow-sm border cursor-pointer hover:bg-gray-50 transition-colors ${c.paidStatus ? "border-green-200 opacity-60" : "border-amber-200"}`}>
-                    <div className="flex justify-between items-start">
+                  <div
+                    key={c.id}
+                    onClick={() => toggleExpand(c.id)}
+                    className={`rounded-3xl p-4 border cursor-pointer transition-colors ${
+                      c.paidStatus
+                        ? "bg-white border-emerald-200 opacity-70"
+                        : "bg-[#F4F0FF] border-[#E5DDFB] hover:bg-[#EFE9FE]"
+                    }`}
+                  >
+                    <div className="flex justify-between items-start gap-2">
                       <div>
-                        <p className="font-semibold text-gray-800">{c.customerName}</p>
-                        <p className="text-xs text-gray-400">{c.phone} {c.dueDate ? `• Due: ${c.dueDate}` : ""}</p>
+                        <p className="font-display font-bold text-[#1F124C] text-sm">{c.customerName}</p>
+                        <p className="text-xs text-[#7B7296] mt-0.5">
+                          {c.phone} {c.dueDate ? `• Due: ${c.dueDate}` : ""}
+                        </p>
                       </div>
-                      <div className="flex items-center">
-                        <p className={`font-bold mr-3 ${c.paidStatus ? "text-green-600" : "text-red-500"}`}>{formatINR(c.amountOwed)}</p>
+                      <div className="flex items-center gap-2">
+                        <p className={`font-display font-extrabold text-sm tabular-nums ${c.paidStatus ? "text-emerald-600" : "text-rose-600"}`}>
+                          {formatINR(c.amountOwed)}
+                        </p>
                         {isOwner && (
-                          <button onClick={(ev) => { ev.stopPropagation(); setDeleteData({ id: c.id, type: "credit" }); }} className="text-gray-400 hover:text-red-500 p-1">
-                            <Trash2 size={16} />
+                          <button
+                            onClick={(ev) => { ev.stopPropagation(); setDeleteData({ id: c.id, type: "credit" }); }}
+                            aria-label="Delete credit"
+                            className="text-[#7B7296] hover:text-rose-500 p-1.5 rounded-full bg-white border border-[#E5DDFB]"
+                          >
+                            <Trash2 size={14} />
                           </button>
                         )}
                       </div>
                     </div>
                     {expandedId === c.id && c.notes && (
-                      <div className="mt-2 pt-2 border-t border-gray-100 text-sm text-gray-600">
-                        <strong>Notes:</strong> {c.notes}
+                      <div className="mt-2 pt-2 border-t border-[#E5DDFB] text-xs text-[#5E547D] bg-white rounded-2xl px-3 py-2">
+                        <strong className="text-[#1F124C]">Notes:</strong> {c.notes}
                       </div>
                     )}
-                    <div className="flex gap-2 mt-2">
+                    <div className="flex gap-2 mt-3">
                       {!c.paidStatus && isOwner && (
-                        <button onClick={(ev) => { ev.stopPropagation(); handleMarkPaid(c.id); }}
-                          className="text-xs text-green-600 border border-green-300 rounded-lg px-3 py-1.5 hover:bg-green-50">{t("markPaid", lang)}</button>
+                        <button
+                          onClick={(ev) => { ev.stopPropagation(); handleMarkPaid(c.id); }}
+                          className="text-xs font-bold text-[#1F124C] bg-[#CBB9FC] rounded-full px-3.5 py-1.5 hover:bg-[#BCA5FA] transition-colors"
+                        >
+                          ✓ {t("markPaid", lang)}
+                        </button>
                       )}
                       {waLink && (
-                        <button onClick={(ev) => { ev.stopPropagation(); openExternal(waLink); }}
-                          className="text-xs text-white bg-green-500 rounded-lg px-3 py-1.5 hover:bg-green-600 active:scale-95 transition-all inline-flex items-center gap-1">
+                        <button
+                          onClick={(ev) => { ev.stopPropagation(); openExternal(waLink); }}
+                          className="text-xs font-bold text-white bg-emerald-500 rounded-full px-3.5 py-1.5 hover:bg-emerald-600 active:scale-95 transition-all inline-flex items-center gap-1"
+                        >
                           💬 Remind
                         </button>
                       )}
@@ -310,31 +398,44 @@ export default function CashBook() {
 
         {tab === "suppliers" && (
           <>
-            <button onClick={() => setModal("supplier")} className="w-full bg-blue-700 text-white rounded-xl py-3 font-semibold text-sm flex items-center justify-center gap-2 shadow-md mb-3">
+            <button
+              onClick={() => setModal("supplier")}
+              className="w-full bg-[#1F124C] text-white rounded-full py-3 font-display font-bold text-sm flex items-center justify-center gap-2 shadow-md hover:bg-[#311F73] active:scale-[0.99] transition-all"
+            >
               <Plus size={16} /> Add Supplier
             </button>
-            <div className="space-y-2">
+            <div className="space-y-2.5">
               {suppliers.map((s) => (
-                <div key={s.id} onClick={() => toggleExpand(s.id)} className="bg-white rounded-xl p-3 shadow-sm border border-gray-100 cursor-pointer hover:bg-gray-50 transition-colors">
-                  <div className="flex justify-between items-start">
+                <div
+                  key={s.id}
+                  onClick={() => toggleExpand(s.id)}
+                  className="bg-[#F4F0FF] border border-[#E5DDFB] rounded-3xl p-4 cursor-pointer hover:bg-[#EFE9FE] transition-colors"
+                >
+                  <div className="flex justify-between items-start gap-2">
                     <div>
-                      <p className="font-semibold text-gray-800">{s.name}</p>
-                      <p className="text-xs text-gray-400">{s.contact}</p>
+                      <p className="font-display font-bold text-[#1F124C] text-sm">{s.name}</p>
+                      <p className="text-xs text-[#7B7296] mt-0.5">{s.contact}</p>
                     </div>
-                    <div className="flex items-center">
+                    <div className="flex items-center gap-2">
                       {Number(s.pendingPayment) > 0 && (
-                        <p className="text-sm font-bold text-orange-600 mr-3">Due: {formatINR(s.pendingPayment)}</p>
+                        <span className="text-xs font-bold text-amber-800 bg-amber-100 px-3 py-1 rounded-full tabular-nums">
+                          Due: {formatINR(s.pendingPayment)}
+                        </span>
                       )}
                       {isOwner && (
-                        <button onClick={(ev) => { ev.stopPropagation(); setDeleteData({ id: s.id, type: "supplier" }); }} className="text-gray-400 hover:text-red-500 p-1">
-                          <Trash2 size={16} />
+                        <button
+                          onClick={(ev) => { ev.stopPropagation(); setDeleteData({ id: s.id, type: "supplier" }); }}
+                          aria-label="Delete supplier"
+                          className="text-[#7B7296] hover:text-rose-500 p-1.5 rounded-full bg-white border border-[#E5DDFB]"
+                        >
+                          <Trash2 size={14} />
                         </button>
                       )}
                     </div>
                   </div>
                   {expandedId === s.id && s.notes && (
-                    <div className="mt-2 pt-2 border-t border-gray-100 text-sm text-gray-600">
-                      <strong>Notes:</strong> {s.notes}
+                    <div className="mt-2 pt-2 border-t border-[#E5DDFB] text-xs text-[#5E547D] bg-white rounded-2xl px-3 py-2">
+                      <strong className="text-[#1F124C]">Notes:</strong> {s.notes}
                     </div>
                   )}
                 </div>
@@ -345,21 +446,21 @@ export default function CashBook() {
       </div>
 
       <Modal open={modal === "entry"} onClose={() => setModal(null)} title="Add Cash Entry">
-        <EntryForm onSave={async (form) => { try { await add(form); setModal(null); showToast("Entry saved", "success"); } catch (e) { showToast("Failed to save", "error"); } }} lang={lang} />
+        <EntryForm onSave={async (form) => { try { await add(form); setModal(null); showToast("Entry saved", "success"); } catch { showToast("Failed to save", "error"); } }} lang={lang} />
       </Modal>
       <Modal open={modal === "credit"} onClose={() => setModal(null)} title={t("udhaarKhata", lang)}>
-        <CreditForm onSave={async (form) => { try { await addCredit(form); setModal(null); showToast("Credit saved", "success"); } catch (e) { showToast("Failed to save", "error"); } }} lang={lang} />
+        <CreditForm onSave={async (form) => { try { await addCredit(form); setModal(null); showToast("Credit saved", "success"); } catch { showToast("Failed to save", "error"); } }} lang={lang} />
       </Modal>
       <Modal open={modal === "supplier"} onClose={() => setModal(null)} title="Add Supplier">
-        <SupplierForm onSave={async (form) => { try { await addSupplier(form); setModal(null); showToast("Supplier saved", "success"); } catch (e) { showToast("Failed to save", "error"); } }} lang={lang} />
+        <SupplierForm onSave={async (form) => { try { await addSupplier(form); setModal(null); showToast("Supplier saved", "success"); } catch { showToast("Failed to save", "error"); } }} lang={lang} />
       </Modal>
 
-      <ConfirmDialog 
-        open={!!deleteData} 
-        onClose={() => setDeleteData(null)} 
-        onConfirm={handleDelete} 
-        title="Confirm Deletion" 
-        message="Are you sure you want to delete this record? This action cannot be undone." 
+      <ConfirmDialog
+        open={!!deleteData}
+        onClose={() => setDeleteData(null)}
+        onConfirm={handleDelete}
+        title="Confirm Deletion"
+        message="Are you sure you want to delete this record? This action cannot be undone."
       />
     </PageWrapper>
   );

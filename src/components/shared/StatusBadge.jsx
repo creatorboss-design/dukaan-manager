@@ -1,15 +1,15 @@
-﻿const STATUS_COLORS = {
-  Received:      "bg-gray-100 text-gray-700",
-  Diagnosing:    "bg-yellow-100 text-yellow-700",
-  "Parts Ordered": "bg-orange-100 text-orange-700",
-  Repairing:     "bg-blue-100 text-blue-700",
-  Ready:         "bg-green-100 text-green-700",
-  Delivered:     "bg-purple-100 text-purple-700",
+const STATUS_COLORS = {
+  Received:        "bg-[#F4F0FF] text-[#4C2E9C] border border-[#E2DCF8]",
+  Diagnosing:      "bg-amber-50 text-amber-700 border border-amber-200",
+  "Parts Ordered": "bg-orange-50 text-orange-700 border border-orange-200",
+  Repairing:       "bg-indigo-50 text-indigo-700 border border-indigo-200",
+  Ready:           "bg-emerald-50 text-emerald-700 border border-emerald-200",
+  Delivered:       "bg-[#1F124C] text-white",
 };
 
 export default function StatusBadge({ status }) {
   return (
-    <span className={`px-2 py-1 rounded-full text-xs font-semibold ${STATUS_COLORS[status] || "bg-gray-100 text-gray-700"}`}>
+    <span className={`px-3 py-1 rounded-full text-[11px] font-bold tracking-wide whitespace-nowrap ${STATUS_COLORS[status] || STATUS_COLORS.Received}`}>
       {status}
     </span>
   );

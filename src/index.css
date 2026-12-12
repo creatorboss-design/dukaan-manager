@@ -1,27 +1,184 @@
 @import "tailwindcss";
 
 @theme {
-  --color-ink: #12172B;
-  --color-signal: #2955F5;
-  --color-spark: #F5A623;
-  --color-circuit: #22C55E;
-  --color-paper: #F7F4EC;
+  /* Core Brand Palette — Lavender & Deep Plum */
+  --color-plum: #1F124C;
+  --color-plum-soft: #311F73;
+  --color-iris: #6342D8;
+  --color-iris-light: #8B6EF3;
+  --color-lavender: #EAE3FF;
+  --color-lavender-soft: #F4F0FF;
+  --color-lavender-tint: #F8F6FF;
+  --color-lavender-pill: #CBB9FC;
+  --color-lavender-border: #E5DDFB;
+  --color-muted: #7B7296;
 
-  --font-display: "Sora", sans-serif;
-  --font-body: "Inter", sans-serif;
+  /* Landing & Accent Aliases */
+  --color-ink: #1F124C;
+  --color-signal: #6342D8;
+  --color-spark: #F5A623;
+  --color-circuit: #16A34A;
+  --color-paper: #F4F0FF;
+
+  --font-display: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-body: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --font-mono: "JetBrains Mono", monospace;
 }
 
 * {
   box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html {
+  scroll-behavior: smooth;
 }
 
 body {
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-family: var(--font-body);
   -webkit-font-smoothing: antialiased;
-  background-color: #f9fafb;
+  background-color: #EAE3FF;
+  color: #1F124C;
+  overscroll-behavior-y: contain;
+}
+
+h1, h2, h3, .font-display {
+  font-family: var(--font-display);
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Hide scrollbars cleanly on horizontal pill strips */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
 }
 
 .safe-area-pb {
   padding-bottom: env(safe-area-inset-bottom, 0);
+}
+
+.safe-area-pt {
+  padding-top: env(safe-area-inset-top, 0);
+}
+
+/* Signature violet gradient from reference design */
+.bg-violet-hero {
+  background: linear-gradient(155deg, #3D248A 0%, #6342D8 52%, #B59EF9 100%);
+}
+
+.bg-plum-gradient {
+  background: linear-gradient(135deg, #1F124C 0%, #3E258E 100%);
+}
+
+/* Smooth GPU-composited animations */
+@keyframes sheetEnter {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes modalBackdropIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes modalSheetUp {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 26px, 0) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes cardReveal {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 8px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes popIn {
+  from {
+    opacity: 0;
+    transform: scale(0.94);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes floatSlow {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) rotate(1deg);
+  }
+  50% {
+    transform: translate3d(0, -6px, 0) rotate(1deg);
+  }
+}
+
+.animate-sheet-enter {
+  animation: sheetEnter 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-modal-backdrop {
+  animation: modalBackdropIn 180ms ease-out both;
+}
+
+.animate-modal-sheet {
+  animation: modalSheetUp 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-card-reveal {
+  animation: cardReveal 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-pop-in {
+  animation: popIn 180ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-float-slow {
+  animation: floatSlow 5s ease-in-out infinite;
+}
+
+/* Speed up long lists by skipping offscreen layout/paint */
+.cv-auto {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 130px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .animate-sheet-enter,
+  .animate-modal-backdrop,
+  .animate-modal-sheet,
+  .animate-card-reveal,
+  .animate-pop-in,
+  .animate-float-slow {
+    animation: none !important;
+  }
 }

@@ -1,4 +1,4 @@
-import { useState, useMemo, useEffect } from "react";
+import { useState, useMemo, useEffect, lazy, Suspense } from "react";
 import { openExternal } from "../utils/openExternal";
 import { toPositiveNumber } from "../utils/validation";
 import { formatINR } from "../utils/formatCurrency";
@@ -12,7 +12,6 @@ import { useApp } from "../contexts/AppContext";
 import { useAuth } from "../contexts/AuthContext";
 import { useToast } from "../contexts/ToastContext";
 import { t } from "../utils/translations";
-
 import { exportToCSV } from "../utils/exportCSV";
 import PageWrapper from "../components/layout/PageWrapper";
 import Modal from "../components/shared/Modal";
@@ -21,8 +20,9 @@ import Input from "../components/shared/Input";
 import Select from "../components/shared/Select";
 import ConfirmDialog from "../components/shared/ConfirmDialog";
 import Skeleton from "../components/shared/Skeleton";
-import { Plus, Search, AlertTriangle, Download, Trash2 } from "lucide-react";
-import BarcodeScanner from "../components/inventory/BarcodeScanner";
+import { Plus, Search, AlertTriangle, Download, Trash2, QrCode, ShoppingBag } from "lucide-react";
+
+const BarcodeScanner = lazy(() => import("../components/inventory/BarcodeScanner"));
 
 const CATEGORIES = ["Accessory", "Spare Part"];
 
@@ -38,11 +38,11 @@ function ItemForm({ initial, onSave, lang, suppliers }) {
     <form onSubmit={(e) => { e.preventDefault(); onSave(form); }}>
       <Input label="Item Name" value={form.itemName} onChange={set("itemName")} required />
       <Select label={t("category", lang)} value={form.category} onChange={set("category")} options={CATEGORIES} />
-      <div className="grid grid-cols-2 gap-2">
+      <div className="grid grid-cols-2 gap-2.5">
         <Input label={t("quantity", lang)} type="number" value={form.quantity} onChange={set("quantity")} required min="0" />
         <Input label="Low Stock Alert" type="number" value={form.lowStockThreshold} onChange={set("lowStockThreshold")} min="0" />
       </div>
-      <div className="grid grid-cols-2 gap-2">
+      <div className="grid grid-cols-2 gap-2.5">
         <Input label="Cost Price (₹)" type="number" value={form.costPrice} onChange={set("costPrice")} min="0" />
         <Input label="Selling Price (₹)" type="number" value={form.sellingPrice} onChange={set("sellingPrice")} required min="0" />
       </div>
@@ -53,16 +53,18 @@ function ItemForm({ initial, onSave, lang, suppliers }) {
         <button
           type="button"
           onClick={() => setScanning(true)}
-          className="mb-3 border border-gray-200 rounded-xl px-3 py-3 text-gray-600 hover:bg-gray-50 active:scale-95 transition-all text-sm"
+          className="mb-3 bg-[#F4F0FF] border border-[#E5DDFB] rounded-2xl px-3.5 py-3 text-[#1F124C] hover:bg-[#EAE3FF] active:scale-95 transition-all text-xs font-bold flex items-center gap-1.5"
         >
-          📷 Scan
+          <QrCode size={16} className="text-[#6342D8]" /> Scan
         </button>
       </div>
       {scanning && (
-        <BarcodeScanner
-          onScan={(code) => { set("barcode")({ target: { value: code } }); setScanning(false); }}
-          onClose={() => setScanning(false)}
-        />
+        <Suspense fallback={null}>
+          <BarcodeScanner
+            onScan={(code) => { set("barcode")({ target: { value: code } }); setScanning(false); }}
+            onClose={() => setScanning(false)}
+          />
+        </Suspense>
       )}
       <Select
         label="Preferred Supplier (optional)"
@@ -75,12 +77,14 @@ function ItemForm({ initial, onSave, lang, suppliers }) {
   );
 }
 
-function SellForm({ item, onSell, onClose, lang }) {
+function SellForm({ item, onSell, lang }) {
   const [qty, setQty] = useState("1");
   const [price, setPrice] = useState(item.sellingPrice || "");
   const [customerName, setCustomerName] = useState("");
   const [phone, setPhone] = useState("");
   const [sellError, setSellError] = useState("");
+  const lineTotal = (Number(qty) || 0) * (Number(price) || 0);
+
   return (
     <form onSubmit={(e) => {
       e.preventDefault();
@@ -93,15 +97,26 @@ function SellForm({ item, onSell, onClose, lang }) {
         setSellError(err.message);
       }
     }}>
-      <p className="text-sm text-gray-500 mb-3">Selling: <span className="font-bold text-gray-800">{item.itemName}</span> (Stock: {item.quantity})</p>
-      <div className="grid grid-cols-2 gap-2">
+      <div className="bg-[#F4F0FF] border border-[#E5DDFB] rounded-2xl p-3.5 mb-4 flex items-center justify-between">
+        <div>
+          <p className="font-display font-extrabold text-[#1F124C] text-base">{item.itemName}</p>
+          <p className="text-xs text-[#7B7296]">{item.category} • {item.quantity} in stock</p>
+        </div>
+        <span className="font-display font-extrabold text-lg text-[#1F124C] tabular-nums">
+          {formatINR(lineTotal)}
+        </span>
+      </div>
+      <div className="grid grid-cols-2 gap-2.5">
         <Input label="Quantity" type="number" value={qty} onChange={(e) => setQty(e.target.value)} required min="1" max={item.quantity} />
         <Input label="Sale Price (₹)" type="number" value={price} onChange={(e) => setPrice(e.target.value)} required min="0" />
       </div>
       <Input label="Customer Name (optional)" value={customerName} onChange={(e) => setCustomerName(e.target.value)} />
       <Input label="Phone (optional)" value={phone} onChange={(e) => setPhone(e.target.value)} />
-      {sellError && <p className="text-red-600 text-xs mt-1 font-medium">{sellError}</p>}
-      <BigButton type="submit" variant="success">{t("sell", lang)}</BigButton>
+      {sellError && <p className="text-rose-600 text-xs mb-3 font-medium">{sellError}</p>}
+      <BigButton type="submit" variant="lavender" className="flex items-center justify-center gap-2">
+        <ShoppingBag size={16} />
+        <span>{t("sell", lang)} • {formatINR(lineTotal)}</span>
+      </BigButton>
     </form>
   );
 }
@@ -113,8 +128,6 @@ export default function Inventory() {
   const shopId = userProfile?.shopId;
   const { showToast } = useToast();
   const { data: items, loading, add, update, remove } = useCollection("inventory");
-  const { add: addSale } = useCollection("inventory_sales");
-  const { add: addCash } = useCollection("cashbook");
   const { data: suppliers } = useCollection("suppliers");
   const [search, setSearch] = useState("");
   const [catFilter, setCatFilter] = useState("All");
@@ -127,22 +140,20 @@ export default function Inventory() {
 
   useEffect(() => {
     if (searchParams.get("sell") === "1") {
-      setModal("sell"); setSearchParams({});
+      setSelected(null);
+      setModal("sell");
+      setSearchParams({});
     }
   }, [searchParams, setSearchParams]);
 
   const filtered = useMemo(() => items.filter((i) => {
-    const matchSearch = !search || i.itemName?.toLowerCase().includes(search.toLowerCase());
+    const matchSearch = !search || i.itemName?.toLowerCase().includes(search.toLowerCase()) || i.barcode?.includes(search);
     const matchCat = catFilter === "All" || i.category === catFilter;
     return matchSearch && matchCat;
   }), [items, search, catFilter]);
 
   const lowStock = items.filter((i) => Number(i.quantity) <= Number(i.lowStockThreshold || 2));
 
-  // Suggested reorder quantity: bring stock up to double the low-stock
-  // threshold, so the shop doesn't immediately dip back into "low stock"
-  // the moment one more unit sells. Minimum of 1 so a reorder is always
-  // suggested for anything genuinely at or below its threshold.
   const reorderQty = (item) => Math.max((Number(item.lowStockThreshold || 2) * 2) - Number(item.quantity), 1);
 
   const reorderGroups = useMemo(() => {
@@ -171,7 +182,8 @@ export default function Inventory() {
         await add(formattedForm);
         showToast("Item added to inventory", "success");
       }
-      setModal(null); setSelected(null);
+      setModal(null);
+      setSelected(null);
     } catch (e) {
       showToast(e.message, "error");
     }
@@ -179,7 +191,6 @@ export default function Inventory() {
 
   const handleSell = async ({ qty, price, customerName, phone }) => {
     if (!shopId) { showToast("Shop not found", "error"); return; }
-    // Use shop-scoped paths to comply with Firestore security rules
     const itemRef = doc(db, "shops", shopId, "inventory", selected.id);
     try {
       await runTransaction(db, async (tx) => {
@@ -200,7 +211,8 @@ export default function Inventory() {
           createdAt: serverTimestamp(),
         });
       });
-      setModal(null); setSelected(null);
+      setModal(null);
+      setSelected(null);
       showToast(`Sold ${qty}x ${selected.itemName}`, "success");
     } catch (err) {
       showToast(friendlyError(err), "error");
@@ -212,7 +224,7 @@ export default function Inventory() {
     try {
       await remove(deleteId);
       showToast("Item deleted", "success");
-    } catch (e) {
+    } catch {
       showToast("Failed to delete item", "error");
     }
     setDeleteId(null);
@@ -232,101 +244,210 @@ export default function Inventory() {
 
   return (
     <PageWrapper title={t("inventory", lang)}>
-      <div className="py-4">
+      <div className="pt-2 space-y-4">
         {lowStock.length > 0 && (
-          <button onClick={() => setReorderOpen(true)}
-            className="w-full bg-amber-50 border border-amber-200 rounded-2xl p-3 mb-4 flex items-center gap-2 text-left hover:bg-amber-100 transition-colors">
-            <AlertTriangle size={18} className="text-amber-500 shrink-0" />
-            <p className="text-sm text-amber-800 flex-1"><span className="font-bold">{lowStock.length}</span> items low on stock — tap to see reorder list</p>
+          <button
+            onClick={() => setReorderOpen(true)}
+            className="w-full bg-amber-50 border border-amber-200 rounded-3xl p-3.5 flex items-center gap-2.5 text-left hover:bg-amber-100/70 transition-colors"
+          >
+            <div className="w-9 h-9 rounded-2xl bg-amber-100 text-amber-700 flex items-center justify-center shrink-0">
+              <AlertTriangle size={17} />
+            </div>
+            <p className="text-xs sm:text-sm text-amber-900 flex-1 font-medium">
+              <span className="font-bold">{lowStock.length}</span> items low on stock — tap for reorder list
+            </p>
           </button>
         )}
 
-        <div className="flex gap-2 mb-3">
+        {/* Search Pill + Action Circle Buttons */}
+        <div className="flex gap-2 items-center">
           <div className="flex-1 relative">
-            <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
-            <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder={t("search", lang)}
-              className="w-full pl-9 pr-4 py-3 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-400 bg-white" />
+            <Search size={16} className="absolute left-4 top-1/2 -translate-y-1/2 text-[#7B7296]" />
+            <input
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder={`${t("search", lang)} items or barcode…`}
+              className="w-full pl-10 pr-4 py-3 bg-[#F4F0FF] border border-[#E5DDFB] rounded-full text-sm text-[#1F124C] placeholder:text-[#9A90B8] focus:outline-none focus:ring-2 focus:ring-[#6342D8]/30"
+            />
           </div>
-          <button onClick={() => { setSelected(null); setModal("add"); }}
-            className="bg-blue-700 text-white rounded-xl px-4 flex items-center gap-1 font-medium shadow-md active:scale-95">
-            <Plus size={18} />
-          </button>
           <button
             onClick={() => setScanToSell(true)}
-            className="border border-gray-200 rounded-xl px-3 text-gray-600 hover:bg-gray-50 active:scale-95 transition-all"
             title="Scan to Sell"
+            className="w-11 h-11 rounded-full bg-[#F4F0FF] border border-[#E5DDFB] text-[#1F124C] flex items-center justify-center hover:bg-[#EAE3FF] active:scale-95 transition-all shrink-0"
           >
-            📷
+            <QrCode size={18} className="text-[#6342D8]" />
           </button>
-          <button onClick={() => exportToCSV(items, "inventory")} className="border border-gray-200 rounded-xl px-3 text-gray-500 hover:bg-gray-50">
+          <button
+            onClick={() => exportToCSV(items, "inventory")}
+            title={t("export", lang)}
+            className="w-11 h-11 rounded-full bg-[#F4F0FF] border border-[#E5DDFB] text-[#1F124C] flex items-center justify-center hover:bg-[#EAE3FF] active:scale-95 transition-all shrink-0"
+          >
             <Download size={18} />
+          </button>
+          <button
+            onClick={() => { setSelected(null); setModal("add"); }}
+            title={t("addItem", lang)}
+            className="w-11 h-11 rounded-full bg-[#1F124C] text-white flex items-center justify-center shadow-md hover:bg-[#311F73] active:scale-95 transition-all shrink-0"
+          >
+            <Plus size={20} />
           </button>
         </div>
 
-        {/* Scan-to-sell toast */}
         {scanToast && (
-          <div className="bg-red-50 border border-red-200 rounded-xl p-3 mb-3 text-sm text-red-700 font-medium">
+          <div className="bg-rose-50 border border-rose-200 rounded-2xl p-3 text-xs sm:text-sm text-rose-700 font-semibold">
             {scanToast}
           </div>
         )}
 
-        <div className="flex gap-2 mb-4">
+        {/* Category Pill Filter */}
+        <div className="flex gap-2 overflow-x-auto no-scrollbar">
           {["All", ...CATEGORIES].map((c) => (
-            <button key={c} onClick={() => setCatFilter(c)}
-              className={`px-3 py-1 rounded-full text-xs font-medium ${catFilter === c ? "bg-blue-700 text-white" : "bg-gray-100 text-gray-600"}`}>{c}</button>
+            <button
+              key={c}
+              onClick={() => setCatFilter(c)}
+              className={`px-4 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all ${
+                catFilter === c
+                  ? "bg-[#1F124C] text-white shadow-xs"
+                  : "bg-white border border-[#E2DCF8] text-[#1F124C] hover:bg-[#F4F0FF]"
+              }`}
+            >
+              {c}
+            </button>
           ))}
         </div>
 
+        {/* Product-style Grid (Screen 2 aesthetic) */}
         {loading ? (
-          <Skeleton count={5} />
+          <Skeleton count={4} />
         ) : filtered.length === 0 ? (
-          <div className="text-center py-12 text-gray-400"><div className="text-5xl mb-3">📦</div><p>{t("noData", lang)}</p></div>
+          <div className="bg-[#F4F0FF] border border-[#E5DDFB] rounded-3xl text-center py-12 px-6">
+            <div className="w-14 h-14 rounded-2xl bg-white flex items-center justify-center text-3xl mx-auto mb-3 shadow-xs">
+              📦
+            </div>
+            <p className="font-display font-bold text-[#1F124C] text-sm">{t("noData", lang)}</p>
+          </div>
         ) : (
-          <div className="space-y-2">
-            {filtered.map((item) => (
-              <div key={item.id} className={`bg-white rounded-2xl p-4 shadow-sm border ${Number(item.quantity) <= Number(item.lowStockThreshold || 2) ? "border-amber-300" : "border-gray-100"}`}>
-                <div className="flex justify-between items-start mb-1">
+          <div className="grid grid-cols-2 gap-3">
+            {filtered.map((item) => {
+              const isLow = Number(item.quantity) <= Number(item.lowStockThreshold || 2);
+              return (
+                <div
+                  key={item.id}
+                  className={`bg-[#F4F0FF] rounded-3xl p-3.5 flex flex-col justify-between border transition-all duration-200 hover:shadow-md hover:-translate-y-0.5 cv-auto animate-card-reveal ${
+                    isLow ? "border-amber-300" : "border-[#E5DDFB]"
+                  }`}
+                >
                   <div>
-                    <p className="font-bold text-gray-800">{item.itemName}</p>
-                    <p className="text-xs text-gray-400">{item.category} {item.barcode ? `• ${item.barcode}` : ""}</p>
-                  </div>
-                  <div className="text-right">
-                    <p className={`text-xl font-bold ${Number(item.quantity) <= Number(item.lowStockThreshold || 2) ? "text-red-500" : "text-gray-800"}`}>{item.quantity}</p>
-                    <p className="text-xs text-gray-400">in stock</p>
-                  </div>
-                </div>
-                <div className="flex justify-between items-center mt-2">
-                  <div>
-                    {isOwner && <p className="text-xs text-gray-500">Cost: {formatINR(item.costPrice)} •</p>}
-                    <p className="text-sm font-semibold text-green-600">{formatINR(item.sellingPrice)}</p>
-                  </div>
-                  <div className="flex gap-2">
-                    {isOwner && (
-                      <button onClick={() => setDeleteId(item.id)} className="text-sm text-red-500 border border-red-200 rounded-xl py-1.5 px-2 hover:bg-red-50">
-                        <Trash2 size={16} />
-                      </button>
+                    <div className="flex items-start justify-between gap-1.5 mb-2">
+                      <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-white text-[#7B7296] truncate">
+                        {item.category === "Spare Part" ? "Part" : "Accessory"}
+                      </span>
+                      <span
+                        className={`text-[11px] font-bold px-2 py-0.5 rounded-full tabular-nums shrink-0 ${
+                          isLow ? "bg-rose-100 text-rose-700" : "bg-white text-[#1F124C]"
+                        }`}
+                      >
+                        {item.quantity} left
+                      </span>
+                    </div>
+
+                    <p className="font-display font-extrabold text-[#1F124C] text-sm leading-snug line-clamp-2">
+                      {item.itemName}
+                    </p>
+                    {item.barcode && (
+                      <p className="text-[10px] font-mono text-[#7B7296] mt-0.5 truncate">
+                        {item.barcode}
+                      </p>
                     )}
-                    <button onClick={() => { setSelected(item); setModal("edit"); }}
-                      className="text-sm text-blue-600 border border-blue-200 rounded-xl py-1.5 px-3 hover:bg-blue-50">{t("edit", lang)}</button>
-                    <button onClick={() => { setSelected(item); setModal("sell"); }}
-                      className="text-sm text-white bg-green-600 rounded-xl py-1.5 px-3 hover:bg-green-700">{t("sell", lang)}</button>
+                  </div>
+
+                  <div className="mt-3 pt-2.5 border-t border-[#E5DDFB]">
+                    <div className="flex items-baseline justify-between mb-2.5">
+                      <p className="font-display font-extrabold text-base text-[#1F124C] tabular-nums">
+                        {formatINR(item.sellingPrice)}
+                      </p>
+                      {isOwner && (
+                        <p className="text-[10px] text-[#7B7296] tabular-nums">
+                          Cost {formatINR(item.costPrice)}
+                        </p>
+                      )}
+                    </div>
+
+                    <div className="flex items-center gap-1.5">
+                      <button
+                        onClick={() => { setSelected(item); setModal("sell"); }}
+                        className="flex-1 bg-[#CBB9FC] hover:bg-[#BCA5FA] text-[#1F124C] font-display font-bold text-xs rounded-full py-2 px-3 active:scale-95 transition-all"
+                      >
+                        {t("sell", lang)}
+                      </button>
+                      <button
+                        onClick={() => { setSelected(item); setModal("edit"); }}
+                        className="bg-white border border-[#E2DCF8] text-[#1F124C] text-xs font-semibold rounded-full py-2 px-2.5 hover:bg-[#EAE3FF] transition-colors"
+                      >
+                        {t("edit", lang)}
+                      </button>
+                      {isOwner && (
+                        <button
+                          onClick={() => setDeleteId(item.id)}
+                          aria-label="Delete item"
+                          className="bg-white border border-rose-200 text-rose-500 rounded-full p-2 hover:bg-rose-50 transition-colors"
+                        >
+                          <Trash2 size={13} />
+                        </button>
+                      )}
+                    </div>
                   </div>
                 </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
         )}
       </div>
 
-      <Modal open={modal === "add" || modal === "edit"} onClose={() => { setModal(null); setSelected(null); }}
-        title={modal === "edit" ? "Edit Item" : t("addItem", lang)}>
+      <Modal
+        open={modal === "add" || modal === "edit"}
+        onClose={() => { setModal(null); setSelected(null); }}
+        title={modal === "edit" ? "Edit Item" : t("addItem", lang)}
+      >
         <ItemForm initial={selected} onSave={handleSave} lang={lang} suppliers={suppliers} />
       </Modal>
-      <Modal open={modal === "sell" && !!selected} onClose={() => { setModal(null); setSelected(null); }} title="Sell Item">
-        {selected && <SellForm item={selected} onSell={handleSell} onClose={() => setModal(null)} lang={lang} />}
+
+      <Modal
+        open={modal === "sell"}
+        onClose={() => { setModal(null); setSelected(null); }}
+        title={selected ? "Sell Item" : "Quick Sell — Pick an Item"}
+      >
+        {selected ? (
+          <SellForm item={selected} onSell={handleSell} lang={lang} />
+        ) : (
+          <div className="space-y-2 max-h-80 overflow-y-auto">
+            {items.filter((i) => Number(i.quantity) > 0).length === 0 ? (
+              <p className="text-sm text-[#7B7296] text-center py-6">No in-stock items available to sell.</p>
+            ) : (
+              items
+                .filter((i) => Number(i.quantity) > 0)
+                .map((item) => (
+                  <button
+                    key={item.id}
+                    onClick={() => setSelected(item)}
+                    className="w-full bg-[#F4F0FF] hover:bg-[#EAE3FF] border border-[#E5DDFB] rounded-2xl p-3 flex items-center justify-between text-left transition-colors"
+                  >
+                    <div>
+                      <p className="font-display font-bold text-sm text-[#1F124C]">{item.itemName}</p>
+                      <p className="text-xs text-[#7B7296]">{item.quantity} in stock</p>
+                    </div>
+                    <span className="font-display font-bold text-sm text-[#6342D8] tabular-nums">
+                      {formatINR(item.sellingPrice)}
+                    </span>
+                  </button>
+                ))
+            )}
+          </div>
+        )}
       </Modal>
+
       <Modal open={reorderOpen} onClose={() => setReorderOpen(false)} title="Reorder List">
-        <div className="space-y-4">
+        <div className="space-y-3">
           {Object.entries(reorderGroups).map(([supplierName, groupItems]) => {
             const supplier = suppliers.find((s) => s.name === supplierName);
             const messageLines = groupItems.map((item) => `- ${item.itemName}: ${reorderQty(item)} units`).join("\n");
@@ -334,21 +455,25 @@ export default function Inventory() {
               ? buildWhatsAppLink(supplier.contact, `Hi, I'd like to reorder the following items:\n${messageLines}\n\nThank you!`)
               : null;
             return (
-              <div key={supplierName} className="border border-gray-100 rounded-xl p-3">
+              <div key={supplierName} className="bg-[#F4F0FF] border border-[#E5DDFB] rounded-2xl p-3.5">
                 <div className="flex justify-between items-center mb-2">
-                  <h3 className="font-semibold text-gray-800 text-sm">{supplierName}</h3>
+                  <h3 className="font-display font-bold text-[#1F124C] text-sm">{supplierName}</h3>
                   {waLink && (
-                    <button onClick={() => openExternal(waLink)}
-                      className="text-xs text-white bg-green-500 rounded-lg px-3 py-1.5 hover:bg-green-600 active:scale-95 transition-all">
+                    <button
+                      onClick={() => openExternal(waLink)}
+                      className="text-xs font-bold text-white bg-emerald-500 rounded-full px-3 py-1.5 hover:bg-emerald-600 active:scale-95 transition-all"
+                    >
                       💬 Send List
                     </button>
                   )}
                 </div>
-                <div className="space-y-1">
+                <div className="space-y-1.5">
                   {groupItems.map((item) => (
-                    <div key={item.id} className="flex justify-between text-sm text-gray-600">
-                      <span>{item.itemName} <span className="text-gray-400">({item.quantity} left)</span></span>
-                      <span className="font-medium text-amber-700">order {reorderQty(item)}</span>
+                    <div key={item.id} className="flex justify-between text-xs bg-white rounded-xl px-3 py-2">
+                      <span className="text-[#1F124C] font-medium">
+                        {item.itemName} <span className="text-[#7B7296]">({item.quantity} left)</span>
+                      </span>
+                      <span className="font-bold text-amber-700">order {reorderQty(item)}</span>
                     </div>
                   ))}
                 </div>
@@ -357,18 +482,22 @@ export default function Inventory() {
           })}
         </div>
       </Modal>
+
       {scanToSell && (
-        <BarcodeScanner
-          onScan={handleScanToSell}
-          onClose={() => setScanToSell(false)}
-        />
+        <Suspense fallback={null}>
+          <BarcodeScanner
+            onScan={handleScanToSell}
+            onClose={() => setScanToSell(false)}
+          />
+        </Suspense>
       )}
-      <ConfirmDialog 
-        open={!!deleteId} 
-        onClose={() => setDeleteId(null)} 
-        onConfirm={handleDelete} 
-        title="Delete Item?" 
-        message="Are you sure you want to delete this inventory item? This action cannot be undone." 
+
+      <ConfirmDialog
+        open={!!deleteId}
+        onClose={() => setDeleteId(null)}
+        onConfirm={handleDelete}
+        title="Delete Item?"
+        message="Are you sure you want to delete this inventory item? This action cannot be undone."
       />
     </PageWrapper>
   );

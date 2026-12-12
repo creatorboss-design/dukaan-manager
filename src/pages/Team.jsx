@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { collection, query, getDocs, doc, updateDoc, where } from "firebase/firestore";
+import { collection, query, onSnapshot, doc, updateDoc, where } from "firebase/firestore";
 import { db } from "../firebase/config";
 import { useAuth } from "../contexts/AuthContext";
 import { useToast } from "../contexts/ToastContext";
@@ -9,7 +9,7 @@ import Skeleton from "../components/shared/Skeleton";
 import { Copy, Check, Users, UserCheck, UserMinus, ShieldAlert } from "lucide-react";
 
 export default function Team() {
-  const { userProfile, isOwner } = useAuth();
+  const { user, userProfile, isOwner } = useAuth();
   const { showToast } = useToast();
   const [users, setUsers] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -17,29 +17,33 @@ export default function Team() {
 
   useEffect(() => {
     if (!isOwner || !userProfile?.shopId) return;
-    const fetchUsers = async () => {
-      try {
-        const q = query(collection(db, "users"), where("shopId", "==", userProfile.shopId));
-        const snap = await getDocs(q);
+    const q = query(collection(db, "users"), where("shopId", "==", userProfile.shopId));
+    const unsub = onSnapshot(
+      q,
+      (snap) => {
         const data = [];
-        snap.forEach(doc => data.push({ id: doc.id, ...doc.data() }));
-        setUsers(data.sort((a, b) => a.role === 'owner' ? -1 : 1)); // Owner first
-      } catch (err) {
+        snap.forEach((d) => data.push({ id: d.id, ...d.data() }));
+        setUsers(data.sort((a, b) => (a.role === "owner" ? -1 : b.role === "owner" ? 1 : 0)));
+        setLoading(false);
+      },
+      (err) => {
         console.error("Failed to fetch users", err);
+        setLoading(false);
       }
-      setLoading(false);
-    };
-    fetchUsers();
+    );
+    return unsub;
   }, [isOwner, userProfile?.shopId]);
 
   const updateRole = async (userId, newRole) => {
     try {
       await updateDoc(doc(db, "users", userId), { role: newRole });
-      setUsers(users.map(u => u.id === userId ? { ...u, role: newRole } : u));
+      setUsers(users.map((u) => (u.id === userId ? { ...u, role: newRole } : u)));
       showToast(
-        newRole === "staff" ? "Team member approved" :
-        newRole === "pending" ? "Access revoked" :
-        "Role updated",
+        newRole === "staff"
+          ? "Team member approved"
+          : newRole === "pending"
+          ? "Access revoked"
+          : "Role updated",
         "success"
       );
     } catch (err) {
@@ -54,52 +58,68 @@ export default function Team() {
     setTimeout(() => setCopied(false), 2000);
   };
 
-  if (!isOwner) return <div className="p-4 text-center mt-10 text-gray-500">Access Denied. Only Shop Owners can manage the team.</div>;
+  if (!isOwner) {
+    return (
+      <PageWrapper title="Team">
+        <div className="bg-[#F4F0FF] border border-[#E5DDFB] rounded-3xl p-8 text-center mt-4 text-sm text-[#7B7296]">
+          Access Denied. Only Shop Owners can manage the team.
+        </div>
+      </PageWrapper>
+    );
+  }
 
-  const pendingUsers = users.filter(u => u.role === "pending");
-  const activeUsers = users.filter(u => u.role !== "pending");
+  const pendingUsers = users.filter((u) => u.role === "pending");
+  const activeUsers = users.filter((u) => u.role !== "pending");
 
   return (
     <PageWrapper title="Team Management">
-      <div className="py-4">
-        
-        {/* Shop Code Section */}
-        <div className="bg-white rounded-3xl p-6 shadow-sm border border-gray-100 mb-6 text-center">
-          <div className="w-12 h-12 bg-blue-50 text-blue-600 rounded-full flex items-center justify-center mx-auto mb-3">
-            <Users size={24} />
+      <div className="pt-2 space-y-5">
+        {/* Shop Code Hero Card */}
+        <div className="bg-violet-hero rounded-[1.75rem] p-6 text-white text-center shadow-lg">
+          <div className="w-12 h-12 bg-white/20 backdrop-blur-md rounded-2xl flex items-center justify-center mx-auto mb-3 border border-white/25">
+            <Users size={22} />
           </div>
-          <h2 className="text-lg font-bold text-gray-800">Invite Staff</h2>
-          <p className="text-sm text-gray-500 mb-4">Share this code with your employees so they can join your shop.</p>
-          
-          <div className="flex items-center justify-center gap-2 bg-gray-50 p-3 rounded-2xl border border-gray-200">
-            <span className="text-2xl font-black tracking-widest text-blue-700">{userProfile?.shopId}</span>
-            <button 
+          <h2 className="font-display text-lg font-extrabold">Invite Staff</h2>
+          <p className="text-xs text-white/80 mt-1 mb-4">
+            Share this Shop Code with your staff so they can join your team.
+          </p>
+
+          <div className="flex items-center justify-center gap-2 bg-white rounded-full px-4 py-2.5 max-w-xs mx-auto shadow-md">
+            <span className="font-mono text-2xl font-extrabold tracking-widest text-[#1F124C] pl-2">
+              {userProfile?.shopId}
+            </span>
+            <button
               onClick={copyShopCode}
-              className="p-2 bg-white rounded-xl shadow-sm border border-gray-200 hover:bg-gray-100 transition-colors"
+              aria-label="Copy shop code"
+              className="w-9 h-9 rounded-full bg-[#EAE3FF] text-[#1F124C] flex items-center justify-center hover:bg-[#CBB9FC] transition-colors shrink-0"
             >
-              {copied ? <Check size={18} className="text-green-600" /> : <Copy size={18} className="text-gray-600" />}
+              {copied ? <Check size={16} className="text-emerald-600" /> : <Copy size={16} />}
             </button>
           </div>
         </div>
 
         {/* Pending Approvals */}
         {pendingUsers.length > 0 && (
-          <div className="mb-6">
-            <h3 className="text-sm font-bold text-gray-800 flex items-center gap-2 mb-3">
-              <ShieldAlert size={16} className="text-orange-500" /> Pending Approvals
+          <div>
+            <h3 className="font-display text-sm font-extrabold text-[#1F124C] flex items-center gap-2 mb-3">
+              <ShieldAlert size={16} className="text-amber-500" /> Pending Approvals
             </h3>
-            <div className="space-y-3">
+            <div className="space-y-2.5">
               {pendingUsers.map((u) => (
-                <div key={u.id} className="bg-white rounded-2xl p-4 shadow-sm border border-orange-100 flex items-center justify-between">
-                  <div>
-                    <p className="font-bold text-gray-800">{u.name}</p>
-                    <p className="text-xs text-gray-500">{u.email}</p>
+                <div
+                  key={u.id}
+                  className="bg-amber-50 border border-amber-200 rounded-3xl p-4 flex items-center justify-between gap-3"
+                >
+                  <div className="min-w-0">
+                    <p className="font-display font-bold text-[#1F124C] truncate">{u.name}</p>
+                    <p className="text-xs text-[#7B7296] truncate">{u.email}</p>
                   </div>
-                  <div className="flex gap-2">
-                    <button onClick={() => updateRole(u.id, 'staff')} className="bg-green-600 text-white px-4 py-2 rounded-xl text-sm font-bold hover:bg-green-700 shadow-sm">
-                      Approve
-                    </button>
-                  </div>
+                  <button
+                    onClick={() => updateRole(u.id, "staff")}
+                    className="bg-emerald-600 text-white px-4 py-2 rounded-full text-xs font-display font-bold hover:bg-emerald-700 shadow-sm shrink-0"
+                  >
+                    Approve
+                  </button>
                 </div>
               ))}
             </div>
@@ -108,30 +128,44 @@ export default function Team() {
 
         {/* Active Team */}
         <div>
-          <h3 className="text-sm font-bold text-gray-800 flex items-center gap-2 mb-3">
-            <UserCheck size={16} className="text-blue-500" /> Active Team
+          <h3 className="font-display text-sm font-extrabold text-[#1F124C] flex items-center gap-2 mb-3">
+            <UserCheck size={16} className="text-[#6342D8]" /> Active Team
           </h3>
-          
+
           {loading ? (
             <Skeleton count={3} />
           ) : (
-            <div className="space-y-3">
+            <div className="space-y-2.5">
               {activeUsers.map((u) => (
-                <div key={u.id} className="bg-white rounded-2xl p-4 shadow-sm border border-gray-100 flex items-center justify-between">
-                  <div>
-                    <p className="font-bold text-gray-800">
-                      {u.name} {u.id === userProfile?.uid && <span className="text-xs font-normal text-gray-400">(You)</span>}
+                <div
+                  key={u.id}
+                  className="bg-[#F4F0FF] border border-[#E5DDFB] rounded-3xl p-4 flex items-center justify-between gap-3"
+                >
+                  <div className="min-w-0">
+                    <p className="font-display font-bold text-[#1F124C] truncate">
+                      {u.name}{" "}
+                      {u.id === user?.uid && (
+                        <span className="text-xs font-normal text-[#7B7296]">(You)</span>
+                      )}
                     </p>
-                    <p className="text-xs text-gray-500">{u.email}</p>
-                    <span className={`inline-block mt-1 px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wide ${
-                      u.role === 'owner' ? 'bg-purple-100 text-purple-700' : 'bg-blue-100 text-blue-700'
-                    }`}>
+                    <p className="text-xs text-[#7B7296] truncate">{u.email}</p>
+                    <span
+                      className={`inline-block mt-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider ${
+                        u.role === "owner"
+                          ? "bg-[#1F124C] text-white"
+                          : "bg-[#CBB9FC] text-[#1F124C]"
+                      }`}
+                    >
                       {u.role}
                     </span>
                   </div>
-                  {u.id !== userProfile?.uid && (
-                    <button onClick={() => updateRole(u.id, 'pending')} className="text-red-500 p-2 hover:bg-red-50 rounded-xl transition-colors" title="Revoke Access">
-                      <UserMinus size={18} />
+                  {u.id !== user?.uid && (
+                    <button
+                      onClick={() => updateRole(u.id, "pending")}
+                      className="text-rose-500 bg-white border border-rose-200 p-2.5 hover:bg-rose-50 rounded-full transition-colors shrink-0"
+                      title="Revoke Access"
+                    >
+                      <UserMinus size={16} />
                     </button>
                   )}
                 </div>
@@ -139,7 +173,6 @@ export default function Team() {
             </div>
           )}
         </div>
-
       </div>
     </PageWrapper>
   );

@@ -9,16 +9,16 @@ import { useApp } from "../contexts/AppContext";
 import { useAuth } from "../contexts/AuthContext";
 import { useToast } from "../contexts/ToastContext";
 import { t } from "../utils/translations";
-import { generateInvoicePDF, generateInvoicePDFBlob } from "../utils/generatePDF";
 import { uploadToCloudinary } from "../utils/cloudinary";
 import PageWrapper from "../components/layout/PageWrapper";
 import Modal from "../components/shared/Modal";
 import BigButton from "../components/shared/BigButton";
 import Input from "../components/shared/Input";
 import Select from "../components/shared/Select";
+import StatusBadge from "../components/shared/StatusBadge";
 import ConfirmDialog from "../components/shared/ConfirmDialog";
 import Skeleton from "../components/shared/Skeleton";
-import { Plus, Search, FileText, AlertCircle, Trash2, Cloud, CloudOff, ExternalLink } from "lucide-react";
+import { Plus, Search, FileText, AlertCircle, Trash2, Cloud, CloudOff, ExternalLink, Check } from "lucide-react";
 import { serverTimestamp } from "firebase/firestore";
 
 const STATUSES = ["Received", "Diagnosing", "Parts Ordered", "Repairing", "Ready", "Delivered"];
@@ -27,7 +27,7 @@ const STATUS_ORDER = { Received: 0, Diagnosing: 1, "Parts Ordered": 2, Repairing
 const COMMON_ISSUES = [
   "Screen Broken", "Battery Drain", "Not Charging", "Speaker Issue", "Mic Issue",
   "Camera Issue", "Software Problem", "Water Damage", "Power Button", "Volume Button",
-  "Touch Not Working", "Network Issue", "SIM Slot", "Heating Issue", "Other"
+  "Touch Not Working", "Network Issue", "SIM Slot", "Heating Issue", "Other",
 ];
 
 const ISSUE_PRICES = {
@@ -37,19 +37,7 @@ const ISSUE_PRICES = {
   "SIM Slot": 400, "Heating Issue": 300,
 };
 
-function StatusBadge({ status }) {
-  const colors = {
-    Received: "bg-gray-100 text-gray-700",
-    Diagnosing: "bg-purple-100 text-purple-700",
-    "Parts Ordered": "bg-orange-100 text-orange-700",
-    Repairing: "bg-blue-100 text-blue-700",
-    Ready: "bg-green-100 text-green-700",
-    Delivered: "bg-gray-200 text-gray-500",
-  };
-  return <span className={`px-2 py-1 rounded-full text-xs font-semibold ${colors[status] || colors.Received}`}>{status}</span>;
-}
-
-function RepairForm({ initial, onSave, onClose, lang, allRepairs }) {
+function RepairForm({ initial, onSave, lang, allRepairs }) {
   const { shopSettings } = useApp();
   const [form, setForm] = useState({
     customerName: "", phone: "", deviceModel: "", brand: "", issue: "",
@@ -67,7 +55,6 @@ function RepairForm({ initial, onSave, onClose, lang, allRepairs }) {
     }
   };
 
-  // Repeat issue detector
   const repeatWarning = useMemo(() => {
     if (!form.phone || form.phone.length < 5) return null;
     const prev = allRepairs.filter((r) => r.phone === form.phone && r.issue === form.issue && r.id !== initial?.id);
@@ -82,31 +69,35 @@ function RepairForm({ initial, onSave, onClose, lang, allRepairs }) {
   return (
     <form onSubmit={handleSubmit}>
       {repeatWarning && (
-        <div className="bg-amber-50 border border-amber-300 text-amber-800 rounded-xl p-3 mb-3 flex gap-2 items-start">
+        <div className="bg-amber-50 border border-amber-200 text-amber-800 rounded-2xl p-3 mb-3 flex gap-2 items-start">
           <AlertCircle size={16} className="mt-0.5 shrink-0" />
-          <span className="text-sm">{repeatWarning}</span>
+          <span className="text-xs font-medium">{repeatWarning}</span>
         </div>
       )}
       <Input label={t("customerName", lang)} value={form.customerName} onChange={set("customerName")} required />
       <Input label={t("phone", lang)} type="tel" value={form.phone} onChange={set("phone")} required />
-      <div className="grid grid-cols-2 gap-2">
+      <div className="grid grid-cols-2 gap-2.5">
         <Input label={t("brand", lang)} value={form.brand} onChange={set("brand")} placeholder="Samsung, Apple..." />
         <Input label={t("deviceModel", lang)} value={form.deviceModel} onChange={set("deviceModel")} required />
       </div>
       <Select label={t("issue", lang)} value={form.issue} onChange={set("issue")} options={COMMON_ISSUES} required />
-      <div className="grid grid-cols-2 gap-2">
+      <div className="grid grid-cols-2 gap-2.5">
         <Input label={`${t("estimatedCost", lang)} (₹)`} type="number" value={form.estimatedCost} onChange={set("estimatedCost")} required min="0" />
         <Input label={`${t("advancePaid", lang)} (₹)`} type="number" value={form.advancePaid} onChange={set("advancePaid")} min="0" />
       </div>
-      <div className="grid grid-cols-2 gap-2">
+      <div className="grid grid-cols-2 gap-2.5">
         <Input label={t("deliveryDate", lang)} type="date" value={form.deliveryDate} onChange={set("deliveryDate")} />
         <Input label={`${t("warranty", lang)} (${t("days", lang)})`} type="number" value={form.warrantyDays} onChange={set("warrantyDays")} min="0" />
       </div>
       {initial && <Select label={t("status", lang)} value={form.status} onChange={set("status")} options={STATUSES} />}
-      <div className="mb-3">
-        <label className="block text-sm font-medium text-gray-700 mb-1">Notes</label>
-        <textarea value={form.notes} onChange={set("notes")} rows={2}
-          className="w-full border border-gray-300 rounded-xl px-4 py-3 text-base focus:outline-none focus:ring-2 focus:ring-blue-400" />
+      <div className="mb-4">
+        <label className="block text-xs font-semibold text-[#5E547D] mb-1.5 ml-1">Notes</label>
+        <textarea
+          value={form.notes}
+          onChange={set("notes")}
+          rows={2}
+          className="w-full border border-[#E5DDFB] bg-[#F8F6FF] rounded-2xl px-4 py-3 text-sm text-[#1F124C] focus:outline-none focus:ring-2 focus:ring-[#6342D8]/30 focus:border-[#6342D8]"
+        />
       </div>
       <BigButton type="submit">{t("save", lang)}</BigButton>
     </form>
@@ -115,97 +106,151 @@ function RepairForm({ initial, onSave, onClose, lang, allRepairs }) {
 
 function RepairCard({ repair, onEdit, onStatusChange, onDelete, onUpload, uploadingId, isOwner, lang, shopSettings }) {
   const uploading = uploadingId === repair.id;
-  const [expanding, setExpanding] = useState(false);
-  const balance = (Number(repair.finalCost || repair.estimatedCost) - Number(repair.advancePaid || 0));
+  const balance = Number(repair.finalCost || repair.estimatedCost) - Number(repair.advancePaid || 0);
 
-  // Build the WhatsApp notify link (wa.me opens whatsapp with prefilled message)
   const waLink = buildWhatsAppLink(
     repair.phone,
     `Hi ${repair.customerName}, your ${repair.brand ? repair.brand + " " : ""}${repair.deviceModel} is ready for pickup! Please visit our shop at your convenience. — ${shopSettings.shopName || "Dukaan Manager"}`
   );
 
+  const handleDownloadPDF = async () => {
+    const { generateInvoicePDF } = await import("../utils/generatePDF");
+    generateInvoicePDF({ repair, shopSettings });
+  };
+
   return (
-    <div className="bg-white rounded-2xl shadow-sm p-4 mb-3 border border-gray-100">
-      <div className="flex justify-between items-start mb-2">
-        <div>
-          <p className="font-bold text-gray-800">{repair.customerName}</p>
-          <p className="text-sm text-gray-500">{repair.phone}</p>
+    <div className="bg-[#F4F0FF] border border-[#E5DDFB] rounded-3xl p-4 transition-all duration-200 hover:shadow-md cv-auto animate-card-reveal">
+      <div className="flex justify-between items-start gap-2 mb-2">
+        <div className="min-w-0">
+          <div className="flex items-center gap-2">
+            {repair.status === "Ready" && (
+              <span className="relative flex h-2 w-2 shrink-0" title="Ready for pickup">
+                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
+                <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />
+              </span>
+            )}
+            <p className="font-display font-extrabold text-[#1F124C] text-base truncate">{repair.customerName}</p>
+            <span className="text-[10px] font-mono font-semibold text-[#7B7296] bg-white px-2 py-0.5 rounded-full border border-[#E5DDFB] shrink-0">
+              #{repair.tokenNo || repair.id?.slice(0, 6).toUpperCase()}
+            </span>
+          </div>
+          <p className="text-xs text-[#7B7296] font-medium mt-0.5">{repair.phone}</p>
         </div>
         <StatusBadge status={repair.status} />
       </div>
-      <p className="text-sm text-blue-700 font-medium">{repair.brand} {repair.deviceModel}</p>
-      <p className="text-sm text-gray-600 mb-2">{repair.issue}</p>
 
-      {/* Status pipeline — all 6 steps */}
-      <div className="mt-2 mb-3">
-        <div className="flex justify-between">
+      <div className="bg-white rounded-2xl p-3 border border-[#ECE6FC] mb-3">
+        <div className="flex justify-between items-baseline gap-2 mb-2">
+          <div>
+            <p className="text-sm font-bold text-[#1F124C]">{repair.brand} {repair.deviceModel}</p>
+            <p className="text-xs text-[#7B7296]">{repair.issue}</p>
+          </div>
+          {isOwner && (
+            <div className="text-right shrink-0">
+              <p className="font-display font-extrabold text-sm text-[#1F124C] tabular-nums">
+                {formatINR(repair.estimatedCost)}
+              </p>
+              {balance > 0 && (
+                <p className="text-[11px] font-semibold text-[#6342D8] tabular-nums">
+                  Due {formatINR(balance)}
+                </p>
+              )}
+            </div>
+          )}
+        </div>
+
+        {/* 6-step interactive pipeline */}
+        <div className="flex gap-1 pt-1">
           {STATUSES.map((s) => (
-            <button key={s} onClick={() => onStatusChange(repair.id, s)}
-              className={`flex-1 h-1.5 mx-0.5 rounded-full transition-all duration-300 ${STATUS_ORDER[repair.status] >= STATUS_ORDER[s] ? "bg-blue-500" : "bg-gray-200"}`}
-              title={s} />
+            <button
+              key={s}
+              onClick={() => onStatusChange(repair.id, s)}
+              title={s}
+              className={`flex-1 h-2 rounded-full transition-all duration-300 ${
+                STATUS_ORDER[repair.status] >= STATUS_ORDER[s] ? "bg-[#6342D8]" : "bg-[#EAE3FF]"
+              }`}
+            />
           ))}
         </div>
-        <p className="text-xs text-blue-600 mt-1 font-medium">{repair.status}</p>
       </div>
 
-      <div className="flex justify-between items-center text-sm">
-        {isOwner && <span className="text-gray-500">{formatINR(repair.estimatedCost)} {balance > 0 ? `• Due: ${formatINR(balance)}` : ""}</span>}
-        <span className="text-gray-400 text-xs">#{repair.tokenNo || repair.id?.slice(0, 6).toUpperCase()}</span>
-      </div>
-
-      <div className="flex gap-2 mt-3">
-        <button onClick={() => onEdit(repair)} className="flex-1 text-sm text-blue-600 border border-blue-200 rounded-xl py-2 hover:bg-blue-50">{t("edit", lang)}</button>
-        <button onClick={() => generateInvoicePDF({ repair, shopSettings })} className="flex items-center gap-1 text-sm text-gray-600 border border-gray-200 rounded-xl py-2 px-3 hover:bg-gray-50">
-          <FileText size={14} /> PDF
+      {/* Action Pills */}
+      <div className="flex flex-wrap items-center gap-1.5">
+        <button
+          onClick={() => onEdit(repair)}
+          className="flex-1 min-w-[64px] text-xs font-display font-bold text-[#1F124C] bg-white border border-[#E2DCF8] rounded-full py-2 px-3 hover:bg-[#EAE3FF] transition-colors"
+        >
+          {t("edit", lang)}
         </button>
-        {/* Cloud upload button */}
+
+        <button
+          onClick={handleDownloadPDF}
+          className="flex items-center gap-1 text-xs font-bold text-[#1F124C] bg-white border border-[#E2DCF8] rounded-full py-2 px-3 hover:bg-[#EAE3FF] active:scale-95 transition-all"
+          title="Download PDF Invoice"
+        >
+          <FileText size={13} className="text-[#6342D8]" /> PDF
+        </button>
+
         <button
           onClick={() => onUpload(repair)}
           disabled={uploading}
           title={repair.invoiceUrl ? "Re-upload invoice to cloud" : "Upload invoice to cloud"}
-          className={`flex items-center gap-1 text-sm border rounded-xl py-2 px-3 transition-colors ${
+          className={`flex items-center justify-center rounded-full p-2 border transition-colors ${
             uploading
-              ? "border-blue-200 text-blue-400 bg-blue-50 cursor-wait"
+              ? "border-[#CBB9FC] text-[#6342D8] bg-white cursor-wait"
               : repair.invoiceUrl
-              ? "border-green-200 text-green-600 hover:bg-green-50"
-              : "border-gray-200 text-gray-600 hover:bg-gray-50"
+              ? "border-emerald-200 bg-emerald-50 text-emerald-600"
+              : "border-[#E2DCF8] bg-white text-[#7B7296] hover:text-[#1F124C]"
           }`}
         >
           {uploading ? (
-            <span className="animate-spin inline-block">⏳</span>
+            <span className="animate-spin inline-block text-xs">⏳</span>
           ) : repair.invoiceUrl ? (
             <Cloud size={14} />
           ) : (
             <CloudOff size={14} />
           )}
         </button>
-        {/* Link to stored invoice if available */}
+
         {repair.invoiceUrl && !uploading && (
           <button
             onClick={() => openExternal(repair.invoiceUrl)}
             title="View uploaded invoice"
-            className="flex items-center justify-center border border-blue-200 text-blue-500 rounded-xl px-3 hover:bg-blue-50 transition-colors"
+            className="flex items-center justify-center bg-white border border-[#E2DCF8] text-[#6342D8] rounded-full p-2 hover:bg-[#EAE3FF] transition-colors"
           >
             <ExternalLink size={14} />
           </button>
         )}
+
         {repair.status === "Ready" && waLink && (
           <button
             onClick={() => openExternal(waLink)}
-            className="flex items-center gap-1 text-sm text-white bg-green-500 rounded-xl py-2 px-3 hover:bg-green-600 active:scale-95 transition-all"
+            className="flex items-center gap-1 text-xs font-bold text-white bg-emerald-500 rounded-full py-2 px-3 hover:bg-emerald-600 active:scale-95 transition-all"
             title="Notify customer via WhatsApp"
           >
             💬 Notify
           </button>
         )}
-        <button onClick={() => onStatusChange(repair.id, "Delivered")}
-          className={`text-sm rounded-xl py-2 px-3 ${repair.status === "Delivered" ? "bg-gray-100 text-gray-400" : "bg-green-600 text-white"}`}
-          disabled={repair.status === "Delivered"}>
-          ✓ Done
+
+        <button
+          onClick={() => onStatusChange(repair.id, "Delivered")}
+          disabled={repair.status === "Delivered"}
+          className={`flex items-center gap-1 text-xs font-display font-bold rounded-full py-2 px-3.5 transition-all ${
+            repair.status === "Delivered"
+              ? "bg-white/60 text-[#A399C2] border border-[#E5DDFB]"
+              : "bg-[#CBB9FC] text-[#1F124C] hover:bg-[#BCA5FA] active:scale-95"
+          }`}
+        >
+          <Check size={13} /> Done
         </button>
+
         {isOwner && (
-          <button onClick={() => onDelete(repair.id)} className="flex items-center justify-center border border-red-200 text-red-500 rounded-xl px-3 hover:bg-red-50 transition-colors">
-            <Trash2 size={16} />
+          <button
+            onClick={() => onDelete(repair.id)}
+            aria-label="Delete repair"
+            className="flex items-center justify-center bg-white border border-rose-200 text-rose-500 rounded-full p-2 hover:bg-rose-50 transition-colors"
+          >
+            <Trash2 size={14} />
           </button>
         )}
       </div>
@@ -215,10 +260,9 @@ function RepairCard({ repair, onEdit, onStatusChange, onDelete, onUpload, upload
 
 export default function Repairs() {
   const [searchParams, setSearchParams] = useSearchParams();
-  const { lang } = useApp();
+  const { lang, shopSettings } = useApp();
   const { isOwner } = useAuth();
   const { showToast } = useToast();
-  const { shopSettings } = useApp();
   const { data: repairs, loading, add, update, remove } = useCollection("repairs");
   const [search, setSearch] = useState("");
   const [filterStatus, setFilterStatus] = useState("All");
@@ -235,12 +279,17 @@ export default function Repairs() {
   }, [searchParams, setSearchParams]);
 
   const filtered = useMemo(() => {
-    return repairs.filter((r) => {
-      const matchSearch = !search || r.customerName?.toLowerCase().includes(search.toLowerCase()) ||
-        r.phone?.includes(search) || r.deviceModel?.toLowerCase().includes(search.toLowerCase());
-      const matchStatus = filterStatus === "All" || r.status === filterStatus;
-      return matchSearch && matchStatus;
-    }).sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
+    return repairs
+      .filter((r) => {
+        const matchSearch =
+          !search ||
+          r.customerName?.toLowerCase().includes(search.toLowerCase()) ||
+          r.phone?.includes(search) ||
+          r.deviceModel?.toLowerCase().includes(search.toLowerCase());
+        const matchStatus = filterStatus === "All" || r.status === filterStatus;
+        return matchSearch && matchStatus;
+      })
+      .sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
   }, [repairs, search, filterStatus]);
 
   const handleSave = async (form) => {
@@ -259,7 +308,8 @@ export default function Repairs() {
         await add({ ...formattedForm, tokenNo, status: "Received" });
         showToast("Repair added successfully", "success");
       }
-      setModalOpen(false); setEditRepair(null);
+      setModalOpen(false);
+      setEditRepair(null);
     } catch (e) {
       showToast("Failed to save repair: " + e.message, "error");
     }
@@ -271,7 +321,7 @@ export default function Repairs() {
       if (status === "Delivered") updates.deliveredAt = serverTimestamp();
       await update(id, updates);
       showToast(`Status updated to ${status}`, "success");
-    } catch (e) {
+    } catch {
       showToast("Failed to update status", "error");
     }
   };
@@ -281,18 +331,22 @@ export default function Repairs() {
     try {
       await remove(deleteId);
       showToast("Repair deleted", "success");
-    } catch (e) {
+    } catch {
       showToast("Failed to delete", "error");
     }
     setDeleteId(null);
   };
 
-  const handleEdit = (repair) => { setEditRepair(repair); setModalOpen(true); };
+  const handleEdit = (repair) => {
+    setEditRepair(repair);
+    setModalOpen(true);
+  };
 
   const handleUpload = async (repair) => {
-    if (uploadingId) return; // prevent parallel uploads
+    if (uploadingId) return;
     setUploadingId(repair.id);
     try {
+      const { generateInvoicePDFBlob } = await import("../utils/generatePDF");
       const blob = generateInvoicePDFBlob({ repair, shopSettings });
       const filename = `invoice_${repair.tokenNo || repair.id}.pdf`;
       const secureUrl = await uploadToCloudinary(blob, filename);
@@ -307,57 +361,96 @@ export default function Repairs() {
 
   return (
     <PageWrapper title={t("repairs", lang)}>
-      <div className="py-4">
-        {/* Search + Filter */}
-        <div className="flex gap-2 mb-3">
+      <div className="pt-2 space-y-4">
+        {/* Search Pill + Add CTA */}
+        <div className="flex gap-2 items-center">
           <div className="flex-1 relative">
-            <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
-            <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder={t("search", lang)}
-              className="w-full pl-9 pr-4 py-3 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-400 bg-white" />
+            <Search size={16} className="absolute left-4 top-1/2 -translate-y-1/2 text-[#7B7296]" />
+            <input
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder={`${t("search", lang)} customer, phone, device…`}
+              className="w-full pl-10 pr-4 py-3 bg-[#F4F0FF] border border-[#E5DDFB] rounded-full text-sm text-[#1F124C] placeholder:text-[#9A90B8] focus:outline-none focus:ring-2 focus:ring-[#6342D8]/30"
+            />
           </div>
-          <button onClick={() => { setEditRepair(null); setModalOpen(true); }}
-            className="bg-blue-700 text-white rounded-xl px-4 flex items-center gap-1 font-medium shadow-md active:scale-95">
-            <Plus size={18} />
+          <button
+            onClick={() => { setEditRepair(null); setModalOpen(true); }}
+            aria-label={t("newRepair", lang)}
+            className="w-11 h-11 rounded-full bg-[#1F124C] text-white flex items-center justify-center shadow-md hover:bg-[#311F73] active:scale-95 transition-all shrink-0"
+          >
+            <Plus size={20} />
           </button>
         </div>
 
-        {/* Status filter pills */}
-        <div className="flex gap-2 mb-4 overflow-x-auto pb-1">
-          {["All", ...STATUSES].map((s) => (
-            <button key={s} onClick={() => setFilterStatus(s)}
-              className={`px-3 py-1 rounded-full text-xs font-medium whitespace-nowrap ${filterStatus === s ? "bg-blue-700 text-white" : "bg-gray-100 text-gray-600"}`}>
-              {s} {s !== "All" && `(${repairs.filter((r) => r.status === s).length})`}
-            </button>
-          ))}
+        {/* Status filter pills (Screen 2 style) */}
+        <div className="flex gap-2 overflow-x-auto no-scrollbar pb-1">
+          {["All", ...STATUSES].map((s) => {
+            const active = filterStatus === s;
+            const count = s !== "All" ? repairs.filter((r) => r.status === s).length : null;
+            return (
+              <button
+                key={s}
+                onClick={() => setFilterStatus(s)}
+                className={`px-4 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all ${
+                  active
+                    ? "bg-[#1F124C] text-white shadow-xs"
+                    : "bg-white border border-[#E2DCF8] text-[#1F124C] hover:bg-[#F4F0FF]"
+                }`}
+              >
+                {s}{count !== null ? ` (${count})` : ""}
+              </button>
+            );
+          })}
         </div>
 
         {loading ? (
-          <Skeleton count={5} />
+          <Skeleton count={4} />
         ) : filtered.length === 0 ? (
-          <div className="text-center py-12 text-gray-400">
-            <div className="text-5xl mb-3">🔧</div>
-            <p>{t("noData", lang)}</p>
+          <div className="bg-[#F4F0FF] border border-[#E5DDFB] rounded-3xl text-center py-12 px-6">
+            <div className="w-14 h-14 rounded-2xl bg-white flex items-center justify-center text-3xl mx-auto mb-3 shadow-xs">
+              🔧
+            </div>
+            <p className="font-display font-bold text-[#1F124C] text-sm">{t("noData", lang)}</p>
           </div>
         ) : (
-          filtered.map((r) => (
-            <RepairCard key={r.id} repair={r} onEdit={handleEdit} onStatusChange={handleStatusChange} onDelete={setDeleteId}
-              onUpload={handleUpload} uploadingId={uploadingId}
-              isOwner={isOwner} lang={lang} shopSettings={shopSettings} />
-          ))
+          <div className="space-y-3">
+            {filtered.map((r) => (
+              <RepairCard
+                key={r.id}
+                repair={r}
+                onEdit={handleEdit}
+                onStatusChange={handleStatusChange}
+                onDelete={setDeleteId}
+                onUpload={handleUpload}
+                uploadingId={uploadingId}
+                isOwner={isOwner}
+                lang={lang}
+                shopSettings={shopSettings}
+              />
+            ))}
+          </div>
         )}
       </div>
 
-      <Modal open={modalOpen} onClose={() => { setModalOpen(false); setEditRepair(null); }}
-        title={editRepair ? "Edit Repair" : t("newRepair", lang)}>
-        <RepairForm initial={editRepair} onSave={handleSave} onClose={() => setModalOpen(false)} lang={lang} allRepairs={repairs} />
+      <Modal
+        open={modalOpen}
+        onClose={() => { setModalOpen(false); setEditRepair(null); }}
+        title={editRepair ? "Edit Repair" : t("newRepair", lang)}
+      >
+        <RepairForm
+          initial={editRepair}
+          onSave={handleSave}
+          lang={lang}
+          allRepairs={repairs}
+        />
       </Modal>
 
-      <ConfirmDialog 
-        open={!!deleteId} 
-        onClose={() => setDeleteId(null)} 
-        onConfirm={handleDelete} 
-        title="Delete Repair?" 
-        message="Are you sure you want to delete this repair record? This action cannot be undone." 
+      <ConfirmDialog
+        open={!!deleteId}
+        onClose={() => setDeleteId(null)}
+        onConfirm={handleDelete}
+        title="Delete Repair?"
+        message="Are you sure you want to delete this repair record? This action cannot be undone."
       />
     </PageWrapper>
   );

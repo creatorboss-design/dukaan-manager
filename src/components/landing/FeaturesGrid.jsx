@@ -9,17 +9,17 @@ const FEATURES = [
 
 export default function FeaturesGrid() {
   return (
-    <div className="max-w-6xl mx-auto grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+    <div className="max-w-6xl mx-auto grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
       {FEATURES.map((feature, idx) => (
-        <div 
-          key={idx} 
-          className="bg-white border border-gray-100 rounded-2xl p-5 shadow-sm hover:shadow-lg hover:-translate-y-1 transition-all"
+        <div
+          key={idx}
+          className="bg-[#F4F0FF] border border-[#E5DDFB] rounded-3xl p-6 hover:shadow-lg hover:-translate-y-1 transition-all"
         >
-          <div className="text-4xl mb-4 bg-gray-50 w-16 h-16 rounded-xl flex items-center justify-center">
+          <div className="text-3xl mb-4 bg-white w-14 h-14 rounded-2xl flex items-center justify-center shadow-xs">
             {feature.emoji}
           </div>
-          <h3 className="text-xl font-bold text-ink mb-2">{feature.title}</h3>
-          <p className="text-gray-500 text-sm leading-relaxed">{feature.desc}</p>
+          <h3 className="font-display text-lg font-extrabold text-[#1F124C] mb-1.5">{feature.title}</h3>
+          <p className="text-[#7B7296] text-sm leading-relaxed">{feature.desc}</p>
         </div>
       ))}
     </div>

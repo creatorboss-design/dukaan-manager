@@ -15,11 +15,9 @@ import Input from "../components/shared/Input";
 import Select from "../components/shared/Select";
 import ConfirmDialog from "../components/shared/ConfirmDialog";
 import Skeleton from "../components/shared/Skeleton";
-import { Plus, Search, Download, Calculator, Trash2 } from "lucide-react";
+import { Plus, Search, Download, Calculator, Trash2, Smartphone } from "lucide-react";
 
 const CONDITIONS = ["Excellent", "Good", "Fair", "Poor"];
-
-// Exchange value estimator
 const EXCHANGE_RATES = { Excellent: 0.65, Good: 0.5, Fair: 0.35, Poor: 0.2 };
 
 function ExchangeCalc({ onClose }) {
@@ -30,13 +28,20 @@ function ExchangeCalc({ onClose }) {
     <div>
       <Input label="Original MRP / Market Price (₹)" type="number" value={mrp} onChange={(e) => setMrp(e.target.value)} />
       <Select label="Condition" value={condition} onChange={(e) => setCondition(e.target.value)} options={CONDITIONS} />
-      {estimated && (
-        <div className="bg-blue-50 border border-blue-200 rounded-xl p-4 mt-2 text-center">
-          <p className="text-sm text-blue-600 mb-1">Estimated Exchange Value</p>
-          <p className="text-3xl font-bold text-blue-800">{formatINR(estimated)}</p>
+      {estimated !== null && (
+        <div className="bg-violet-hero rounded-3xl p-5 mt-3 text-center text-white shadow-lg">
+          <p className="text-xs font-semibold uppercase tracking-wider text-white/75 mb-1">
+            Estimated Exchange Value
+          </p>
+          <p className="font-display text-3xl font-extrabold tabular-nums">{formatINR(estimated)}</p>
         </div>
       )}
-      <button onClick={onClose} className="w-full mt-4 text-gray-500 text-sm">Close</button>
+      <button
+        onClick={onClose}
+        className="w-full mt-4 bg-[#F4F0FF] text-[#1F124C] rounded-full py-3 font-display font-bold text-sm hover:bg-[#EAE3FF] transition-colors"
+      >
+        Close
+      </button>
     </div>
   );
 }
@@ -65,32 +70,32 @@ function PhoneForm({ initial, onSave, lang }) {
         setFormError(err.message);
       }
     }}>
-      <div className="grid grid-cols-2 gap-2">
+      <div className="grid grid-cols-2 gap-2.5">
         <Input label={t("brand", lang)} value={form.brand} onChange={set("brand")} required />
         <Input label="Model" value={form.model} onChange={set("model")} required />
       </div>
       <Input label={t("imei", lang)} value={form.imei} onChange={set("imei")} placeholder="15-digit IMEI" />
       <Select label={t("condition", lang)} value={form.condition} onChange={set("condition")} options={CONDITIONS} />
-      <div className="bg-gray-50 rounded-xl p-3 mb-3">
-        <p className="text-xs font-semibold text-gray-500 mb-2">PURCHASE</p>
+      <div className="bg-[#F4F0FF] border border-[#E5DDFB] rounded-2xl p-3.5 mb-3">
+        <p className="text-[11px] font-bold text-[#6342D8] tracking-wider mb-2">PURCHASE</p>
         <div className="grid grid-cols-2 gap-2">
           <Input label="Purchase Price (₹)" type="number" value={form.purchasePrice} onChange={set("purchasePrice")} />
           <Input label="Seller Name" value={form.sellerName} onChange={set("sellerName")} />
         </div>
       </div>
-      <div className="bg-gray-50 rounded-xl p-3 mb-3">
-        <p className="text-xs font-semibold text-gray-500 mb-2">SALE (fill when sold)</p>
+      <div className="bg-[#F4F0FF] border border-[#E5DDFB] rounded-2xl p-3.5 mb-3">
+        <p className="text-[11px] font-bold text-[#6342D8] tracking-wider mb-2">SALE (fill when sold)</p>
         <div className="grid grid-cols-2 gap-2">
           <Input label="Sale Price (₹)" type="number" value={form.salePrice} onChange={set("salePrice")} />
           <Input label="Buyer Name" value={form.buyerName} onChange={set("buyerName")} />
         </div>
         <Input label="Buyer Phone" value={form.buyerPhone} onChange={set("buyerPhone")} />
       </div>
-      <div className="grid grid-cols-2 gap-2">
-        <Input label={`Warranty (days)`} type="number" value={form.warrantyDays} onChange={set("warrantyDays")} />
+      <div className="grid grid-cols-2 gap-2.5">
+        <Input label="Warranty (days)" type="number" value={form.warrantyDays} onChange={set("warrantyDays")} />
         <Select label="Status" value={form.status} onChange={set("status")} options={["In Stock", "Sold"]} />
       </div>
-      {formError && <p className="text-red-600 text-xs mt-1 font-medium">{formError}</p>}
+      {formError && <p className="text-rose-600 text-xs mb-3 font-medium">{formError}</p>}
       <BigButton type="submit">{t("save", lang)}</BigButton>
     </form>
   );
@@ -132,7 +137,7 @@ export default function Phones() {
         showToast("Phone added to inventory", "success");
       }
       setModal(null); setSelected(null);
-    } catch (e) {
+    } catch {
       showToast("Failed to save phone", "error");
     }
   };
@@ -142,7 +147,7 @@ export default function Phones() {
     try {
       await remove(deleteId);
       showToast("Phone deleted", "success");
-    } catch (e) {
+    } catch {
       showToast("Failed to delete phone", "error");
     }
     setDeleteId(null);
@@ -150,62 +155,134 @@ export default function Phones() {
 
   return (
     <PageWrapper title={t("phones", lang)}>
-      <div className="py-4">
-        <div className="flex gap-2 mb-3">
+      <div className="pt-2 space-y-4">
+        <div className="flex gap-2 items-center">
           <div className="flex-1 relative">
-            <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
-            <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search brand, model, IMEI"
-              className="w-full pl-9 pr-4 py-3 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-400 bg-white" />
+            <Search size={16} className="absolute left-4 top-1/2 -translate-y-1/2 text-[#7B7296]" />
+            <input
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="Search brand, model, IMEI…"
+              className="w-full pl-10 pr-4 py-3 bg-[#F4F0FF] border border-[#E5DDFB] rounded-full text-sm text-[#1F124C] placeholder:text-[#9A90B8] focus:outline-none focus:ring-2 focus:ring-[#6342D8]/30"
+            />
           </div>
-          <button onClick={() => setModal("calc")} className="border border-gray-200 rounded-xl px-3 text-gray-500 hover:bg-gray-50">
-            <Calculator size={18} />
+          <button
+            onClick={() => setModal("calc")}
+            title={t("exchangeCalc", lang)}
+            className="w-11 h-11 rounded-full bg-[#F4F0FF] border border-[#E5DDFB] text-[#1F124C] flex items-center justify-center hover:bg-[#EAE3FF] active:scale-95 transition-all shrink-0"
+          >
+            <Calculator size={18} className="text-[#6342D8]" />
           </button>
-          <button onClick={() => exportToCSV(phones, "phones")} className="border border-gray-200 rounded-xl px-3 text-gray-500 hover:bg-gray-50">
+          <button
+            onClick={() => exportToCSV(phones, "phones")}
+            title={t("export", lang)}
+            className="w-11 h-11 rounded-full bg-[#F4F0FF] border border-[#E5DDFB] text-[#1F124C] flex items-center justify-center hover:bg-[#EAE3FF] active:scale-95 transition-all shrink-0"
+          >
             <Download size={18} />
           </button>
-          <button onClick={() => { setSelected(null); setModal("form"); }}
-            className="bg-blue-700 text-white rounded-xl px-4 flex items-center shadow-md active:scale-95"><Plus size={18} /></button>
+          <button
+            onClick={() => { setSelected(null); setModal("form"); }}
+            title="Add Phone"
+            className="w-11 h-11 rounded-full bg-[#1F124C] text-white flex items-center justify-center shadow-md hover:bg-[#311F73] active:scale-95 transition-all shrink-0"
+          >
+            <Plus size={20} />
+          </button>
         </div>
 
-        <div className="flex gap-2 mb-4">
+        <div className="flex gap-2 overflow-x-auto no-scrollbar">
           {["All", "In Stock", "Sold"].map((s) => (
-            <button key={s} onClick={() => setStatusFilter(s)}
-              className={`px-3 py-1 rounded-full text-xs font-medium ${statusFilter === s ? "bg-blue-700 text-white" : "bg-gray-100 text-gray-600"}`}>{s}</button>
+            <button
+              key={s}
+              onClick={() => setStatusFilter(s)}
+              className={`px-4 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all ${
+                statusFilter === s
+                  ? "bg-[#1F124C] text-white shadow-xs"
+                  : "bg-white border border-[#E2DCF8] text-[#1F124C] hover:bg-[#F4F0FF]"
+              }`}
+            >
+              {s}
+            </button>
           ))}
         </div>
 
-        <div className="space-y-2">
+        <div className="space-y-3">
           {loading ? (
             <Skeleton count={4} />
-          ) : filtered.map((p) => {
-            const profit = p.salePrice && p.purchasePrice ? Number(p.salePrice) - Number(p.purchasePrice) : null;
-            return (
-              <div key={p.id} className="bg-white rounded-2xl p-4 shadow-sm border border-gray-100">
-                <div className="flex justify-between items-start mb-1">
-                  <div>
-                    <p className="font-bold text-gray-800">{p.brand} {p.model}</p>
-                    <p className="text-xs text-gray-400">{p.condition} {p.imei ? `• IMEI: ${p.imei}` : ""}</p>
-                  </div>
-                  <span className={`px-2 py-1 rounded-full text-xs font-semibold ${p.status === "Sold" ? "bg-green-100 text-green-700" : "bg-blue-100 text-blue-700"}`}>{p.status}</span>
-                </div>
-                {isOwner && (
-                  <div className="text-sm text-gray-600 mb-2">
-                    Buy: {formatINR(p.purchasePrice)} {p.salePrice ? `→ Sell: ${formatINR(p.salePrice)}` : ""}
-                    {profit !== null && <span className={`ml-2 font-semibold ${profit >= 0 ? "text-green-600" : "text-red-500"}`}>({formatINR(profit)})</span>}
-                  </div>
-                )}
-                <div className="flex gap-2 mt-2">
-                  {isOwner && (
-                    <button onClick={() => setDeleteId(p.id)} className="text-sm text-red-500 border border-red-200 rounded-xl py-1.5 px-2 hover:bg-red-50">
-                      <Trash2 size={16} />
-                    </button>
-                  )}
-                  <button onClick={() => { setSelected(p); setModal("form"); }}
-                    className="text-sm text-blue-600 border border-blue-200 rounded-xl py-1.5 px-3 hover:bg-blue-50">{t("edit", lang)}</button>
-                </div>
+          ) : filtered.length === 0 ? (
+            <div className="bg-[#F4F0FF] border border-[#E5DDFB] rounded-3xl text-center py-12 px-6">
+              <div className="w-14 h-14 rounded-2xl bg-white flex items-center justify-center mx-auto mb-3 shadow-xs text-[#6342D8]">
+                <Smartphone size={26} />
               </div>
-            );
-          })}
+              <p className="font-display font-bold text-[#1F124C] text-sm">{t("noData", lang)}</p>
+            </div>
+          ) : (
+            filtered.map((p) => {
+              const profit = p.salePrice && p.purchasePrice ? Number(p.salePrice) - Number(p.purchasePrice) : null;
+              return (
+                <div key={p.id} className="bg-[#F4F0FF] border border-[#E5DDFB] rounded-3xl p-4 hover:shadow-md transition-all duration-200 cv-auto animate-card-reveal">
+                  <div className="flex justify-between items-start gap-2 mb-2">
+                    <div className="min-w-0">
+                      <p className="font-display font-extrabold text-[#1F124C] text-base truncate">
+                        {p.brand} {p.model}
+                      </p>
+                      <p className="text-xs text-[#7B7296] mt-0.5">
+                        {p.condition} {p.imei ? `• IMEI: ${p.imei}` : ""}
+                      </p>
+                    </div>
+                    <span
+                      className={`px-3 py-1 rounded-full text-[11px] font-bold shrink-0 ${
+                        p.status === "Sold"
+                          ? "bg-emerald-100 text-emerald-700"
+                          : "bg-[#CBB9FC] text-[#1F124C]"
+                      }`}
+                    >
+                      {p.status}
+                    </span>
+                  </div>
+
+                  {isOwner && (
+                    <div className="bg-white border border-[#ECE6FC] rounded-2xl px-3.5 py-2.5 text-xs text-[#5E547D] mb-3 flex flex-wrap items-center justify-between gap-2">
+                      <span className="tabular-nums">
+                        Buy: <strong className="text-[#1F124C]">{formatINR(p.purchasePrice)}</strong>
+                        {p.salePrice ? (
+                          <>
+                            {" "}→ Sell: <strong className="text-[#1F124C]">{formatINR(p.salePrice)}</strong>
+                          </>
+                        ) : null}
+                      </span>
+                      {profit !== null && (
+                        <span
+                          className={`font-bold px-2.5 py-0.5 rounded-full tabular-nums ${
+                            profit >= 0 ? "bg-emerald-50 text-emerald-700" : "bg-rose-50 text-rose-600"
+                          }`}
+                        >
+                          {profit >= 0 ? "+" : ""}{formatINR(profit)}
+                        </span>
+                      )}
+                    </div>
+                  )}
+
+                  <div className="flex gap-2">
+                    <button
+                      onClick={() => { setSelected(p); setModal("form"); }}
+                      className="flex-1 text-xs font-display font-bold text-[#1F124C] bg-white border border-[#E2DCF8] rounded-full py-2 px-4 hover:bg-[#EAE3FF] transition-colors"
+                    >
+                      {t("edit", lang)}
+                    </button>
+                    {isOwner && (
+                      <button
+                        onClick={() => setDeleteId(p.id)}
+                        aria-label="Delete phone"
+                        className="text-rose-500 bg-white border border-rose-200 rounded-full p-2 hover:bg-rose-50 transition-colors"
+                      >
+                        <Trash2 size={14} />
+                      </button>
+                    )}
+                  </div>
+                </div>
+              );
+            })
+          )}
         </div>
       </div>
 
@@ -216,12 +293,12 @@ export default function Phones() {
         <ExchangeCalc onClose={() => setModal(null)} />
       </Modal>
 
-      <ConfirmDialog 
-        open={!!deleteId} 
-        onClose={() => setDeleteId(null)} 
-        onConfirm={handleDelete} 
-        title="Delete Phone?" 
-        message="Are you sure you want to delete this phone record? This action cannot be undone." 
+      <ConfirmDialog
+        open={!!deleteId}
+        onClose={() => setDeleteId(null)}
+        onConfirm={handleDelete}
+        title="Delete Phone?"
+        message="Are you sure you want to delete this phone record? This action cannot be undone."
       />
     </PageWrapper>
   );

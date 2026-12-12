@@ -1,11 +1,7 @@
 import { useState } from "react";
 import Navbar from "../components/landing/Navbar";
+import { Sparkles } from "lucide-react";
 
-// GitHub Releases base URL — update YOUR_GITHUB_USERNAME and repo name
-// to match your actual repo once the CI pipeline (Section 7 of the plan)
-// has run at least once and attached installer files to a Release.
-// The exact filenames below come from what electron-forge make actually outputs —
-// verify them from your first successful Release before pointing users here.
 const RELEASE_BASE =
   "https://github.com/creatorboss-design/dukaan-manager/releases/latest/download";
 
@@ -17,7 +13,6 @@ const DESKTOP_DOWNLOADS = [
     file: "dukaan-manager-Setup.exe",
     note: "Windows 10 & above · 64-bit",
     badge: "Free",
-    badgeColor: "bg-green-500",
   },
   {
     key: "linux",
@@ -26,7 +21,6 @@ const DESKTOP_DOWNLOADS = [
     file: "dukaan-manager.deb",
     note: "Ubuntu, Debian & derivatives",
     badge: "Free",
-    badgeColor: "bg-green-500",
   },
   {
     key: "android",
@@ -35,7 +29,6 @@ const DESKTOP_DOWNLOADS = [
     file: "dukaan-manager.apk",
     note: "Android 8.0 & above",
     badge: "Free",
-    badgeColor: "bg-green-500",
   },
 ];
 
@@ -49,70 +42,71 @@ export default function Download() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-900 via-blue-800 to-indigo-900">
+    <div className="min-h-screen bg-violet-hero flex flex-col">
       <Navbar />
 
-      {/* Hero */}
-      <div className="text-center pt-16 pb-10 px-6">
-        <div className="inline-flex items-center gap-2 bg-white/10 text-blue-200 text-xs font-semibold rounded-full px-4 py-1.5 mb-6 border border-white/10">
-          ✨ Native desktop app — fast, offline, no browser needed
+      <div className="text-center pt-14 pb-10 px-6">
+        <div className="inline-flex items-center gap-2 bg-white/20 backdrop-blur-md text-white text-xs font-semibold rounded-full px-4 py-1.5 mb-5 border border-white/25">
+          <Sparkles size={13} />
+          <span>Native desktop & mobile app — fast & offline-ready</span>
         </div>
-        <h1 className="text-4xl font-extrabold text-white mb-3 tracking-tight">
+        <h1 className="font-display text-3xl sm:text-4xl font-extrabold text-white mb-3 tracking-tight">
           Download Dukaan Manager
         </h1>
-        <p className="text-blue-200 max-w-md mx-auto text-base leading-relaxed">
-          Run your shop from a real desktop app. Works offline, syncs automatically when connected.
+        <p className="text-white/80 max-w-md mx-auto text-sm sm:text-base leading-relaxed">
+          Run your shop smoothly across Windows, Linux, and Android. Syncs automatically when connected.
         </p>
       </div>
 
-      {/* Desktop download cards */}
-      <div className="max-w-4xl mx-auto px-4 pb-12">
-        <div className="grid sm:grid-cols-3 gap-4">
-          {DESKTOP_DOWNLOADS.map((d) => (
-            <div
-              key={d.key}
-              className="group bg-white/10 backdrop-blur border border-white/10 rounded-2xl p-6 text-center hover:bg-white/15 hover:border-white/20 transition-all"
-            >
-              <div className="text-5xl mb-4">{d.icon}</div>
-              <div className="flex items-center justify-center gap-2 mb-1">
-                <h3 className="text-white font-bold text-lg">{d.label}</h3>
-                <span className={`${d.badgeColor} text-white text-[10px] font-bold rounded-full px-2 py-0.5`}>
-                  {d.badge}
-                </span>
-              </div>
-              <p className="text-blue-300 text-xs mb-5">{d.note}</p>
-              <a
-                id={`download-${d.key}`}
-                href={`${RELEASE_BASE}/${d.file}`}
-                className="block bg-white text-blue-800 rounded-xl py-3 font-bold text-sm hover:bg-blue-50 active:scale-95 transition-all shadow-lg group-hover:shadow-xl"
+      <div className="flex-1 bg-white rounded-t-[2.25rem] px-4 pt-10 pb-14 shadow-2xl">
+        <div className="max-w-4xl mx-auto">
+          <div className="grid sm:grid-cols-3 gap-4">
+            {DESKTOP_DOWNLOADS.map((d) => (
+              <div
+                key={d.key}
+                className="group bg-[#F4F0FF] border border-[#E5DDFB] rounded-3xl p-6 text-center hover:shadow-lg hover:-translate-y-0.5 transition-all"
               >
-                Download .{d.file.split(".").pop().toUpperCase()}
-              </a>
-            </div>
-          ))}
-        </div>
-
-        {/* Windows unsigned warning */}
-        <div className="mt-5 bg-amber-500/10 border border-amber-400/20 rounded-2xl p-4 flex gap-3 items-start max-w-2xl mx-auto">
-          <span className="text-amber-400 text-lg shrink-0">⚠</span>
-          <p className="text-amber-200 text-xs leading-relaxed">
-            <strong className="text-amber-300">Windows users:</strong> Windows SmartScreen may show
-            "Windows protected your PC" on first run — this is normal for new apps.
-            Click <em>More info</em> → <em>Run anyway</em> to install.
-          </p>
-        </div>
-
-        {/* Share link */}
-        <div className="mt-4 flex items-center justify-center gap-3 max-w-sm mx-auto">
-          <div className="flex-1 bg-white/5 border border-white/10 rounded-xl px-3 py-2 text-xs text-blue-300 font-mono truncate">
-            {typeof window !== "undefined" ? window.location.host + "/download" : ""}
+                <div className="w-16 h-16 rounded-2xl bg-white shadow-xs flex items-center justify-center text-4xl mx-auto mb-4">
+                  {d.icon}
+                </div>
+                <div className="flex items-center justify-center gap-2 mb-1">
+                  <h3 className="font-display text-[#1F124C] font-extrabold text-lg">{d.label}</h3>
+                  <span className="bg-[#CBB9FC] text-[#1F124C] text-[10px] font-bold rounded-full px-2.5 py-0.5">
+                    {d.badge}
+                  </span>
+                </div>
+                <p className="text-[#7B7296] text-xs mb-5">{d.note}</p>
+                <a
+                  id={`download-${d.key}`}
+                  href={`${RELEASE_BASE}/${d.file}`}
+                  className="block bg-[#1F124C] text-white rounded-full py-3 font-display font-bold text-sm hover:bg-[#311F73] active:scale-95 transition-all shadow-md"
+                >
+                  Download .{d.file.split(".").pop().toUpperCase()}
+                </a>
+              </div>
+            ))}
           </div>
-          <button
-            onClick={copyLink}
-            className="bg-white/10 hover:bg-white/20 text-white text-xs font-semibold rounded-xl px-3 py-2 border border-white/10 transition-colors shrink-0"
-          >
-            {copied ? "✓ Copied" : "Copy link"}
-          </button>
+
+          <div className="mt-6 bg-amber-50 border border-amber-200 rounded-2xl p-4 flex gap-3 items-start max-w-2xl mx-auto">
+            <span className="text-amber-600 text-base shrink-0">⚠</span>
+            <p className="text-amber-900 text-xs leading-relaxed">
+              <strong>Windows users:</strong> Windows SmartScreen may show
+              &quot;Windows protected your PC&quot; on first run — this is normal for new apps.
+              Click <em>More info</em> → <em>Run anyway</em> to install.
+            </p>
+          </div>
+
+          <div className="mt-5 flex items-center justify-center gap-2 max-w-sm mx-auto">
+            <div className="flex-1 bg-[#F4F0FF] border border-[#E5DDFB] rounded-full px-4 py-2.5 text-xs text-[#7B7296] font-mono truncate">
+              {typeof window !== "undefined" ? window.location.host + "/download" : ""}
+            </div>
+            <button
+              onClick={copyLink}
+              className="bg-[#CBB9FC] hover:bg-[#BCA5FA] text-[#1F124C] text-xs font-display font-bold rounded-full px-4 py-2.5 transition-colors shrink-0"
+            >
+              {copied ? "✓ Copied" : "Copy link"}
+            </button>
+          </div>
         </div>
       </div>
     </div>
