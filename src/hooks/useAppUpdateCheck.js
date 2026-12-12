@@ -5,7 +5,7 @@ import { App as CapacitorApp } from "@capacitor/app";
 import { db } from "../firebase/config";
 
 // Keep this in sync with the "version" in package.json.
-const WEB_VERSION = "1.1.4";
+const WEB_VERSION = "1.1.5";
 
 /**
  * Returns true if `latest` is strictly newer than `current` (e.g. "1.1.2" > "1.1.1").
