@@ -134,6 +134,9 @@ export default function Phones() {
         showToast("Phone updated", "success");
       } else {
         await add({ ...form });
+        if (form.status === "Sold" && form.salePrice) {
+          await addCash({ type: "income", category: "Phone Sale", amount: Number(form.salePrice), description: `${form.brand} ${form.model}` });
+        }
         showToast("Phone added to inventory", "success");
       }
       setModal(null); setSelected(null);

@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import { useLocation, useNavigate } from "react-router-dom";
+import { useLocation } from "react-router-dom";
 
 // Routes considered "top-level" — if the back button is pressed while on
 // one of these with nothing before it in our own tracked stack, we treat

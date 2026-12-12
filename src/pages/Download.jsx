@@ -1,16 +1,17 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import Navbar from "../components/landing/Navbar";
 import { Sparkles } from "lucide-react";
 
-const RELEASE_BASE =
-  "https://github.com/creatorboss-design/dukaan-manager/releases/latest/download";
+const REPO_API = "https://api.github.com/repos/creatorboss-design/dukaan-manager/releases/latest";
+const RELEASE_BASE = "https://github.com/creatorboss-design/dukaan-manager/releases/latest/download";
 
-const DESKTOP_DOWNLOADS = [
+const FALLBACK_DOWNLOADS = [
   {
     key: "windows",
     label: "Windows",
     icon: "💻",
-    file: "dukaan-manager-Setup.exe",
+    ext: ".exe",
+    url: `${RELEASE_BASE}/Dukaan.Manager-1.1.4.Setup.exe`,
     note: "Windows 10 & above · 64-bit",
     badge: "Free",
   },
@@ -18,7 +19,8 @@ const DESKTOP_DOWNLOADS = [
     key: "linux",
     label: "Linux",
     icon: "🐧",
-    file: "dukaan-manager.deb",
+    ext: ".deb",
+    url: `${RELEASE_BASE}/dukaan-manager_1.1.4_amd64.deb`,
     note: "Ubuntu, Debian & derivatives",
     badge: "Free",
   },
@@ -26,7 +28,8 @@ const DESKTOP_DOWNLOADS = [
     key: "android",
     label: "Android",
     icon: "🤖",
-    file: "dukaan-manager.apk",
+    ext: ".apk",
+    url: `${RELEASE_BASE}/dukaan-manager.apk`,
     note: "Android 8.0 & above",
     badge: "Free",
   },
@@ -34,6 +37,34 @@ const DESKTOP_DOWNLOADS = [
 
 export default function Download() {
   const [copied, setCopied] = useState(false);
+  const [downloads, setDownloads] = useState(FALLBACK_DOWNLOADS);
+  const [latestTag, setLatestTag] = useState("v1.1.4");
+
+  useEffect(() => {
+    let active = true;
+    fetch(REPO_API)
+      .then((res) => (res.ok ? res.json() : null))
+      .then((release) => {
+        if (!active || !release?.assets?.length) return;
+        if (release.tag_name) setLatestTag(release.tag_name);
+        setDownloads((prev) =>
+          prev.map((item) => {
+            const match = release.assets.find((a) =>
+              a.name?.toLowerCase().endsWith(item.ext)
+            );
+            return match?.browser_download_url
+              ? { ...item, url: match.browser_download_url }
+              : item;
+          })
+        );
+      })
+      .catch(() => {
+        // Keep fallback URLs if offline or rate-limited
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const copyLink = () => {
     navigator.clipboard.writeText(window.location.href);
@@ -42,13 +73,13 @@ export default function Download() {
   };
 
   return (
-    <div className="min-h-screen bg-violet-hero flex flex-col">
+    <div className="min-h-dvh bg-violet-hero flex flex-col">
       <Navbar />
 
       <div className="text-center pt-14 pb-10 px-6">
         <div className="inline-flex items-center gap-2 bg-white/20 backdrop-blur-md text-white text-xs font-semibold rounded-full px-4 py-1.5 mb-5 border border-white/25">
           <Sparkles size={13} />
-          <span>Native desktop & mobile app — fast & offline-ready</span>
+          <span>Native desktop & mobile app ({latestTag}) — fast & offline-ready</span>
         </div>
         <h1 className="font-display text-3xl sm:text-4xl font-extrabold text-white mb-3 tracking-tight">
           Download Dukaan Manager
@@ -61,7 +92,7 @@ export default function Download() {
       <div className="flex-1 bg-white rounded-t-[2.25rem] px-4 pt-10 pb-14 shadow-2xl">
         <div className="max-w-4xl mx-auto">
           <div className="grid sm:grid-cols-3 gap-4">
-            {DESKTOP_DOWNLOADS.map((d) => (
+            {downloads.map((d) => (
               <div
                 key={d.key}
                 className="group bg-[#F4F0FF] border border-[#E5DDFB] rounded-3xl p-6 text-center hover:shadow-lg hover:-translate-y-0.5 transition-all"
@@ -78,10 +109,10 @@ export default function Download() {
                 <p className="text-[#7B7296] text-xs mb-5">{d.note}</p>
                 <a
                   id={`download-${d.key}`}
-                  href={`${RELEASE_BASE}/${d.file}`}
+                  href={d.url}
                   className="block bg-[#1F124C] text-white rounded-full py-3 font-display font-bold text-sm hover:bg-[#311F73] active:scale-95 transition-all shadow-md"
                 >
-                  Download .{d.file.split(".").pop().toUpperCase()}
+                  Download {d.ext.toUpperCase()}
                 </a>
               </div>
             ))}

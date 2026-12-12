@@ -47,9 +47,9 @@ export default function Sales() {
   const [typeFilter, setTypeFilter] = useState("all");
   const [search, setSearch] = useState("");
 
-  const { data: inventorySales, loading: salesLoading } = useCollection("inventory_sales");
-  const { data: phones, loading: phonesLoading } = useCollection("phones");
-  const { data: cashbook, loading: cashLoading } = useCollection("cashbook");
+  const { data: inventorySales, loading: salesLoading } = useCollection("inventory_sales", [], [], { enabled: isOwner });
+  const { data: phones, loading: phonesLoading } = useCollection("phones", [], [], { enabled: isOwner });
+  const { data: cashbook, loading: cashLoading } = useCollection("cashbook", [], [], { enabled: isOwner });
 
   const loading = salesLoading || phonesLoading || cashLoading;
 

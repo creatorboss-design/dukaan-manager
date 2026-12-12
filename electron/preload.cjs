@@ -4,7 +4,7 @@
 // the browser already provides). Firebase, IndexedDB offline persistence, and
 // everything currently in src/ works inside Electron's Chromium renderer
 // with no bridge needed.
-const { contextBridge } = require("electron");
+// const { contextBridge } = require("electron");
 
 // Example of future use (commented out):
 // contextBridge.exposeInMainWorld("electronAPI", {

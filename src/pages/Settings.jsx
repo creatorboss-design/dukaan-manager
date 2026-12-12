@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Capacitor } from "@capacitor/core";
 import { useToast } from "../contexts/ToastContext";
 import { Link } from "react-router-dom";
@@ -15,16 +15,21 @@ import { Download, Globe, Shield, Users, BarChart3, ShoppingBag } from "lucide-r
 export default function Settings() {
   const { lang, toggleLang, shopSettings, saveSettings } = useApp();
   const { userProfile, isOwner } = useAuth();
-  const { data: repairs } = useCollection("repairs");
-  const { data: inventory } = useCollection("inventory");
-  const { data: phones } = useCollection("phones");
-  const { data: cashbook } = useCollection("cashbook");
-  const { data: credits } = useCollection("credit_tracker");
-  const { data: suppliers } = useCollection("suppliers");
+  const { data: repairs } = useCollection("repairs", [], [], { enabled: isOwner });
+  const { data: inventory } = useCollection("inventory", [], [], { enabled: isOwner });
+  const { data: inventorySales } = useCollection("inventory_sales", [], [], { enabled: isOwner });
+  const { data: phones } = useCollection("phones", [], [], { enabled: isOwner });
+  const { data: cashbook } = useCollection("cashbook", [], [], { enabled: isOwner });
+  const { data: credits } = useCollection("credit_tracker", [], [], { enabled: isOwner });
+  const { data: suppliers } = useCollection("suppliers", [], [], { enabled: isOwner });
 
   const [form, setForm] = useState({ ...shopSettings });
   const [saved, setSaved] = useState(false);
   const { showToast } = useToast();
+
+  useEffect(() => {
+    setForm({ ...shopSettings });
+  }, [shopSettings]);
 
   const set = (k) => (e) => setForm((f) => ({ ...f, [k]: e.target.value }));
 
@@ -43,10 +48,11 @@ export default function Settings() {
   const exportAll = () => {
     exportToCSV(repairs, "repairs");
     setTimeout(() => exportToCSV(inventory, "inventory"), 500);
-    setTimeout(() => exportToCSV(phones, "phones"), 1000);
-    setTimeout(() => exportToCSV(cashbook, "cashbook"), 1500);
-    setTimeout(() => exportToCSV(credits, "udhaar_credit_tracker"), 2000);
-    setTimeout(() => exportToCSV(suppliers, "suppliers"), 2500);
+    setTimeout(() => exportToCSV(inventorySales, "inventory_sales"), 1000);
+    setTimeout(() => exportToCSV(phones, "phones"), 1500);
+    setTimeout(() => exportToCSV(cashbook, "cashbook"), 2000);
+    setTimeout(() => exportToCSV(credits, "udhaar_credit_tracker"), 2500);
+    setTimeout(() => exportToCSV(suppliers, "suppliers"), 3000);
   };
 
   return (

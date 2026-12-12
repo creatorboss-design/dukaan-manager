@@ -33,10 +33,6 @@ export default function Header({ title }) {
   const isDashboard = location.pathname === "/dashboard";
 
   useEffect(() => {
-    setMenuOpen(false);
-  }, [location.pathname]);
-
-  useEffect(() => {
     if (!menuOpen) return;
     const onOutside = (e) => {
       if (menuRef.current && !menuRef.current.contains(e.target)) {
@@ -172,6 +168,7 @@ export default function Header({ title }) {
                   <Link
                     key={to}
                     to={to}
+                    onClick={() => setMenuOpen(false)}
                     onPointerEnter={() => prefetchRoute(to)}
                     onTouchStart={() => prefetchRoute(to)}
                     className={`flex items-center gap-2 px-3 py-2.5 rounded-2xl text-xs font-display font-bold transition-all active:scale-95 ${

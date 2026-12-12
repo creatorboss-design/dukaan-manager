@@ -296,7 +296,7 @@ export default function Repairs() {
     try {
       const formattedForm = {
         ...form,
-        estimatedCost: toPositiveNumber(form.estimatedCost, "Estimated cost"),
+        estimatedCost: toPositiveNumber(form.estimatedCost, "Estimated cost", { allowZero: true }),
         advancePaid: form.advancePaid ? toPositiveNumber(form.advancePaid, "Advance paid", { allowZero: true }) : 0,
         warrantyDays: form.warrantyDays ? toPositiveNumber(form.warrantyDays, "Warranty days", { allowZero: true }) : 30,
       };

@@ -10,14 +10,12 @@ const TICKET_STATES = [
 ];
 
 function LiveTicket() {
-  const [step, setStep] = useState(0);
+  const [step, setStep] = useState(() =>
+    typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 3 : 0
+  );
 
   useEffect(() => {
-    const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (prefersReducedMotion) {
-      setStep(3);
-      return;
-    }
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const id = setInterval(() => setStep((s) => (s + 1) % TICKET_STATES.length), 2200);
     return () => clearInterval(id);
   }, []);

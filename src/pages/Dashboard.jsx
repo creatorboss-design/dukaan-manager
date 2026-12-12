@@ -60,7 +60,7 @@ export default function Dashboard() {
 
   const { data: repairs, error: repairsErr } = useCollection("repairs");
   const { data: inventory, error: inventoryErr } = useCollection("inventory");
-  const { data: cashbook, error: cashbookErr } = useCollection("cashbook");
+  const { data: cashbook, error: cashbookErr } = useCollection("cashbook", [], [], { enabled: isOwner });
   const { data: inventorySales, error: salesErr } = useCollection("inventory_sales");
 
   const dataError = repairsErr || inventoryErr || salesErr || (isOwner ? cashbookErr : null);

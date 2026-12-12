@@ -51,13 +51,13 @@ export default function Analytics() {
   const [teamUsers, setTeamUsers] = useState([]);
   const [teamLoading, setTeamLoading] = useState(true);
 
-  const { data: repairs, loading: repairsLoading } = useCollection("repairs");
-  const { data: inventory } = useCollection("inventory");
-  const { data: inventorySales } = useCollection("inventory_sales");
-  const { data: phones } = useCollection("phones");
-  const { data: cashbook } = useCollection("cashbook");
-  const { data: credits } = useCollection("credit_tracker");
-  const { data: suppliers } = useCollection("suppliers");
+  const { data: repairs, loading: repairsLoading } = useCollection("repairs", [], [], { enabled: isOwner });
+  const { data: inventory } = useCollection("inventory", [], [], { enabled: isOwner });
+  const { data: inventorySales } = useCollection("inventory_sales", [], [], { enabled: isOwner });
+  const { data: phones } = useCollection("phones", [], [], { enabled: isOwner });
+  const { data: cashbook } = useCollection("cashbook", [], [], { enabled: isOwner });
+  const { data: credits } = useCollection("credit_tracker", [], [], { enabled: isOwner });
+  const { data: suppliers } = useCollection("suppliers", [], [], { enabled: isOwner });
 
   useEffect(() => {
     if (!isOwner || !userProfile?.shopId) return;
