@@ -24,7 +24,7 @@ export function useCollection(collectionName, constraints = [], constraintDeps =
   constraintsRef.current = constraints;
 
   useEffect(() => {
-    if (!enabled) {
+    if (!enabled || !user) {
       setData([]);
       setLoading(false);
       setError(null);
@@ -62,10 +62,10 @@ export function useCollection(collectionName, constraints = [], constraintDeps =
 
     return unsub;
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [collectionName, shopId, enabled, ...constraintDeps]);
+  }, [collectionName, user, shopId, enabled, ...constraintDeps]);
 
   const add = async (data) => {
-    if (!shopId) throw new Error("Shop ID missing");
+    if (!user || !shopId) throw new Error("Login required");
     const { id: _id, ...clean } = data || {};
     return addDoc(collection(db, "shops", shopId, collectionName), {
       ...clean,
@@ -76,7 +76,7 @@ export function useCollection(collectionName, constraints = [], constraintDeps =
   };
 
   const update = async (id, data) => {
-    if (!shopId) throw new Error("Shop ID missing");
+    if (!user || !shopId) throw new Error("Login required");
     const { id: _id, createdAt: _createdAt, ...clean } = data || {};
     return updateDoc(doc(db, "shops", shopId, collectionName, id), {
       ...clean,
@@ -87,7 +87,7 @@ export function useCollection(collectionName, constraints = [], constraintDeps =
   };
 
   const remove = async (id) => {
-    if (!shopId) throw new Error("Shop ID missing");
+    if (!user || !shopId) throw new Error("Login required");
     return deleteDoc(doc(db, "shops", shopId, collectionName, id));
   };
 

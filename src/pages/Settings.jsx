@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { Capacitor } from "@capacitor/core";
+import { isDownloadableApp } from "../utils/platform";
 import { useToast } from "../contexts/ToastContext";
 import { Link } from "react-router-dom";
 import { useApp } from "../contexts/AppContext";
@@ -14,7 +14,7 @@ import { Download, Globe, Shield, Users, BarChart3, ShoppingBag } from "lucide-r
 
 export default function Settings() {
   const { lang, setLanguage, shopSettings, saveSettings } = useApp();
-  const { userProfile, isOwner } = useAuth();
+  const { userProfile, isOwner, requireAuth, openLoginModal } = useAuth();
   const { data: repairs } = useCollection("repairs", [], [], { enabled: isOwner });
   const { data: inventory } = useCollection("inventory", [], [], { enabled: isOwner });
   const { data: inventorySales } = useCollection("inventory_sales", [], [], { enabled: isOwner });
@@ -35,6 +35,7 @@ export default function Settings() {
 
   const handleSave = async (e) => {
     e.preventDefault();
+    if (!requireAuth()) return;
     const res = await saveSettings(form);
     if (res.ok) {
       setSaved(true);
@@ -115,18 +116,32 @@ export default function Settings() {
 
         {/* Role Info */}
         <div className="bg-[#F4F0FF] border border-[#E5DDFB] rounded-3xl p-4 flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-white flex items-center justify-center text-[#6342D8] shadow-xs">
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="w-10 h-10 rounded-2xl bg-white flex items-center justify-center text-[#6342D8] shadow-xs shrink-0">
               <Shield size={19} />
             </div>
-            <div>
-              <p className="font-display font-bold text-sm text-[#1F124C]">{userProfile?.name || t("user", lang)}</p>
-              <p className="text-xs text-[#7B7296]">{userProfile?.email}</p>
+            <div className="min-w-0">
+              <p className="font-display font-bold text-sm text-[#1F124C] truncate">
+                {userProfile?.name || t("guest", lang)}
+              </p>
+              <p className="text-xs text-[#7B7296] truncate">
+                {userProfile?.email || t("loginToSave", lang)}
+              </p>
             </div>
           </div>
-          <span className="bg-[#1F124C] text-white text-[11px] font-bold uppercase tracking-wider px-3 py-1 rounded-full">
-            {tl(userProfile?.role || "staff", lang)}
-          </span>
+          {userProfile ? (
+            <span className="bg-[#1F124C] text-white text-[11px] font-bold uppercase tracking-wider px-3 py-1 rounded-full shrink-0">
+              {tl(userProfile.role || "staff", lang)}
+            </span>
+          ) : (
+            <button
+              type="button"
+              onClick={openLoginModal}
+              className="bg-[#1F124C] text-white text-xs font-display font-bold px-4 py-2 rounded-full hover:bg-[#311F73] active:scale-95 transition-all shrink-0"
+            >
+              {t("login", lang)}
+            </button>
+          )}
         </div>
 
         {/* Backup & Team */}
@@ -170,7 +185,7 @@ export default function Settings() {
           </div>
         )}
 
-        {!Capacitor.isNativePlatform() && (
+        {!isDownloadableApp() && (
           <div className="bg-[#EAE3FF] border border-[#D7CBF9] rounded-3xl p-4">
             <h2 className="font-display font-bold text-[#1F124C] text-sm mb-2">📲 {t("installApp", lang)}</h2>
             <p className="text-xs text-[#5E547D] mb-1">
@@ -183,7 +198,7 @@ export default function Settings() {
         )}
 
         <p className="text-center text-xs text-[#9A90B8] pb-2 font-medium">
-          {t("appName", lang)} v1.1.7 • {t("poweredByFirebase", lang)}
+          {t("appName", lang)} v1.1.8 • {t("poweredByFirebase", lang)}
         </p>
       </div>
     </PageWrapper>

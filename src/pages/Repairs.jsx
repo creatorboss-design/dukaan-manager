@@ -261,7 +261,7 @@ function RepairCard({ repair, onEdit, onStatusChange, onDelete, onUpload, upload
 export default function Repairs() {
   const [searchParams, setSearchParams] = useSearchParams();
   const { lang, shopSettings } = useApp();
-  const { isOwner } = useAuth();
+  const { isOwner, requireAuth } = useAuth();
   const { showToast } = useToast();
   const { data: repairs, loading, add, update, remove } = useCollection("repairs");
   const [search, setSearch] = useState("");
@@ -293,6 +293,7 @@ export default function Repairs() {
   }, [repairs, search, filterStatus]);
 
   const handleSave = async (form) => {
+    if (!requireAuth()) return;
     try {
       const formattedForm = {
         ...form,
@@ -316,6 +317,7 @@ export default function Repairs() {
   };
 
   const handleStatusChange = async (id, status) => {
+    if (!requireAuth()) return;
     try {
       const updates = { status };
       if (status === "Delivered") updates.deliveredAt = serverTimestamp();
@@ -327,7 +329,7 @@ export default function Repairs() {
   };
 
   const handleDelete = async () => {
-    if (!deleteId) return;
+    if (!deleteId || !requireAuth()) return;
     try {
       await remove(deleteId);
       showToast("Repair deleted", "success");
@@ -343,7 +345,7 @@ export default function Repairs() {
   };
 
   const handleUpload = async (repair) => {
-    if (uploadingId) return;
+    if (!requireAuth() || uploadingId) return;
     setUploadingId(repair.id);
     try {
       const { generateInvoicePDFBlob } = await import("../utils/generatePDF");

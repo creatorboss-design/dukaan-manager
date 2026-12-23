@@ -124,7 +124,7 @@ function SellForm({ item, onSell, lang }) {
 export default function Inventory() {
   const [searchParams, setSearchParams] = useSearchParams();
   const { lang } = useApp();
-  const { isOwner, user, userProfile } = useAuth();
+  const { isOwner, user, userProfile, requireAuth } = useAuth();
   const shopId = userProfile?.shopId;
   const { showToast } = useToast();
   const { data: items, loading, add, update, remove } = useCollection("inventory");
@@ -167,6 +167,7 @@ export default function Inventory() {
   }, [lowStock]);
 
   const handleSave = async (form) => {
+    if (!requireAuth()) return;
     try {
       const formattedForm = {
         ...form,
@@ -190,6 +191,7 @@ export default function Inventory() {
   };
 
   const handleSell = async ({ qty, price, customerName, phone }) => {
+    if (!requireAuth()) return;
     if (!shopId) { showToast("Shop not found", "error"); return; }
     const itemRef = doc(db, "shops", shopId, "inventory", selected.id);
     try {
@@ -224,7 +226,7 @@ export default function Inventory() {
   };
 
   const handleDelete = async () => {
-    if (!deleteId) return;
+    if (!deleteId || !requireAuth()) return;
     try {
       await remove(deleteId);
       showToast("Item deleted", "success");

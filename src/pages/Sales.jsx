@@ -42,7 +42,7 @@ function formatDateTime(date) {
 
 export default function Sales() {
   const { lang } = useApp();
-  const { isOwner } = useAuth();
+  const { user, isOwner, openLoginModal } = useAuth();
   const [period, setPeriod] = useState("month");
   const [typeFilter, setTypeFilter] = useState("all");
   const [search, setSearch] = useState("");
@@ -185,8 +185,17 @@ export default function Sales() {
           <ShieldAlert size={32} className="mx-auto text-[#6342D8] mb-3" />
           <p className="font-display font-bold text-[#1F124C] text-base">{t("ownerAccessOnly", lang)}</p>
           <p className="text-xs text-[#7B7296] mt-1">
-            {t("ownerSalesMsg", lang)}
+            {user ? t("ownerSalesMsg", lang) : t("loginToViewOwner", lang)}
           </p>
+          {!user && (
+            <button
+              type="button"
+              onClick={openLoginModal}
+              className="mt-4 bg-[#1F124C] text-white rounded-full px-6 py-2.5 text-xs font-display font-bold hover:bg-[#311F73] active:scale-95 transition-all"
+            >
+              {t("login", lang)}
+            </button>
+          )}
         </div>
       </PageWrapper>
     );

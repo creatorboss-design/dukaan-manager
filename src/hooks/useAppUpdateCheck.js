@@ -3,9 +3,10 @@ import { doc, getDoc } from "firebase/firestore";
 import { Capacitor } from "@capacitor/core";
 import { App as CapacitorApp } from "@capacitor/app";
 import { db } from "../firebase/config";
+import { isElectronApp } from "../utils/platform";
 
 // Keep this in sync with the "version" in package.json.
-const WEB_VERSION = "1.1.7";
+const WEB_VERSION = "1.1.8";
 
 /**
  * Returns true if `latest` is strictly newer than `current` (e.g. "1.1.2" > "1.1.1").
@@ -22,14 +23,6 @@ function isNewerVersion(latest, current) {
     if (x < y) return false;
   }
   return false;
-}
-
-function isElectronApp() {
-  return (
-    typeof window !== "undefined" &&
-    (Boolean(window.electronAPI) ||
-      (typeof navigator !== "undefined" && navigator.userAgent.includes("Electron")))
-  );
 }
 
 /**

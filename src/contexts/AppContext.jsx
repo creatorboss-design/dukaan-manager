@@ -6,6 +6,14 @@ import { useAuth } from "./AuthContext";
 const AppContext = createContext(null);
 const VALID_LANGS = ["en", "hi", "ur"];
 
+const DEFAULT_SHOP_SETTINGS = {
+  shopName: "My Repair Shop",
+  gst: "",
+  branch: "Main",
+  logo: "",
+  warrantyDays: 30,
+};
+
 export function AppProvider({ children }) {
   const { userProfile } = useAuth();
   const shopId = userProfile?.shopId;
@@ -14,13 +22,7 @@ export function AppProvider({ children }) {
     const saved = localStorage.getItem("lang");
     return VALID_LANGS.includes(saved) ? saved : "en";
   });
-  const [shopSettings, setShopSettings] = useState({
-    shopName: "My Repair Shop",
-    gst: "",
-    branch: "Main",
-    logo: "",
-    warrantyDays: 30,
-  });
+  const [shopSettings, setShopSettings] = useState(DEFAULT_SHOP_SETTINGS);
 
   const setLanguage = (next) => {
     const resolved = VALID_LANGS.includes(next) ? next : "en";
@@ -67,8 +69,10 @@ export function AppProvider({ children }) {
     });
   }, [shopId]);
 
+  const resolvedShopSettings = shopId ? shopSettings : DEFAULT_SHOP_SETTINGS;
+
   return (
-    <AppContext.Provider value={{ lang, setLanguage, toggleLang, shopSettings, saveSettings }}>
+    <AppContext.Provider value={{ lang, setLanguage, toggleLang, shopSettings: resolvedShopSettings, saveSettings }}>
       {children}
     </AppContext.Provider>
   );

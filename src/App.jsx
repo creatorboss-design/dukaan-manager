@@ -1,13 +1,15 @@
 import { lazy, Suspense, useEffect } from "react";
-import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
+import { BrowserRouter, HashRouter, Routes, Route, Navigate } from "react-router-dom";
 import { AuthProvider, useAuth } from "./contexts/AuthContext";
 import { AppProvider } from "./contexts/AppContext";
 import { ToastProvider } from "./contexts/ToastContext";
 import { ErrorBoundary } from "./components/shared/ErrorBoundary";
 import BackButtonHandler from "./components/shared/BackButtonHandler";
 import UpdateBanner from "./components/shared/UpdateBanner";
+import LoginModal from "./components/shared/LoginModal";
 import Skeleton from "./components/shared/Skeleton";
 import { routeImporters, prefetchCoreRoutes } from "./utils/prefetchRoutes";
+import { isDownloadableApp, isElectronApp } from "./utils/platform";
 
 import Landing from "./pages/Landing";
 import Login from "./pages/Login";
@@ -63,16 +65,25 @@ function InShellLoadingFallback() {
 function ProtectedRoute({ children }) {
   const { user, userProfile, loading } = useAuth();
   if (loading) return <LoadingScreen />;
-  if (!user) return <Navigate to="/login" />;
+  if (!user) {
+    return isDownloadableApp() ? children : <Navigate to="/login" />;
+  }
   if (!userProfile) return <AccountRecovery />;
   if (userProfile?.role === "pending") return <PendingApproval />;
   return children;
 }
 
 function RootRoute() {
-  const { user, loading } = useAuth();
+  const { user, userProfile, loading } = useAuth();
   if (loading) return <LoadingScreen />;
-  return user ? <Navigate to="/dashboard" replace /> : <Landing />;
+  if (user) {
+    if (!userProfile) return <AccountRecovery />;
+    if (userProfile?.role === "pending") return <PendingApproval />;
+    return <Navigate to="/dashboard" replace />;
+  }
+  // Downloadable Android / Windows / Linux apps open straight into the working app.
+  // Regular web browsers continue seeing the marketing landing page.
+  return isDownloadableApp() ? <Navigate to="/dashboard" replace /> : <Landing />;
 }
 
 function AppRoutes() {
@@ -89,7 +100,7 @@ function AppRoutes() {
       {/* Public */}
       <Route path="/" element={<RootRoute />} />
       <Route path="/install" element={<Navigate to="/" replace />} />
-      <Route path="/download" element={<Download />} />
+      <Route path="/download" element={isDownloadableApp() ? <Navigate to="/dashboard" replace /> : <Download />} />
       <Route path="/login" element={<Login />} />
 
       {/* Protected */}
@@ -103,9 +114,12 @@ function AppRoutes() {
       <Route path="/sales" element={<ProtectedRoute><ErrorBoundary><Sales /></ErrorBoundary></ProtectedRoute>} />
       <Route path="/settings" element={<ProtectedRoute><ErrorBoundary><Settings /></ErrorBoundary></ProtectedRoute>} />
       <Route path="/team" element={<ProtectedRoute><ErrorBoundary><Team /></ErrorBoundary></ProtectedRoute>} />
+      <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   );
 }
+
+const Router = isElectronApp() ? HashRouter : BrowserRouter;
 
 export default function App() {
   return (
@@ -113,13 +127,14 @@ export default function App() {
       <AuthProvider>
         <AppProvider>
           <ToastProvider>
-            <BrowserRouter>
+            <Router>
               <BackButtonHandler />
               <UpdateBanner />
+              <LoginModal />
               <Suspense fallback={<InShellLoadingFallback />}>
                 <AppRoutes />
               </Suspense>
-            </BrowserRouter>
+            </Router>
           </ToastProvider>
         </AppProvider>
       </AuthProvider>

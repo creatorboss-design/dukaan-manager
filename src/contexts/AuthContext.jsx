@@ -17,6 +17,7 @@ export function AuthProvider({ children }) {
   const [userProfile, setUserProfile] = useState(null);
   const [loading, setLoading] = useState(true);
   const [profileError, setProfileError] = useState(null);
+  const [loginModalOpen, setLoginModalOpen] = useState(false);
 
   useEffect(() => {
     let profileUnsub = null;
@@ -119,10 +120,42 @@ export function AuthProvider({ children }) {
 
   const logout = () => signOut(auth);
 
+  const openLoginModal = () => setLoginModalOpen(true);
+  const closeLoginModal = () => setLoginModalOpen(false);
+
+  /**
+   * Ensures a signed-in user exists before saving data.
+   * Opens the Login popup modal and returns false for guests.
+   */
+  const requireAuth = () => {
+    if (!user) {
+      setLoginModalOpen(true);
+      return false;
+    }
+    return true;
+  };
+
   const isOwner = userProfile?.role === "owner";
 
   return (
-    <AuthContext.Provider value={{ user, userProfile, profileError, loading, login, registerOwner, registerStaff, resetPassword, logout, isOwner }}>
+    <AuthContext.Provider
+      value={{
+        user,
+        userProfile,
+        profileError,
+        loading,
+        login,
+        registerOwner,
+        registerStaff,
+        resetPassword,
+        logout,
+        isOwner,
+        loginModalOpen,
+        openLoginModal,
+        closeLoginModal,
+        requireAuth,
+      }}
+    >
       {children}
     </AuthContext.Provider>
   );

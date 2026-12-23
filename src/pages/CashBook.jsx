@@ -121,7 +121,7 @@ function SupplierForm({ initial, onSave, lang }) {
 export default function CashBook() {
   const [searchParams, setSearchParams] = useSearchParams();
   const { lang } = useApp();
-  const { isOwner } = useAuth();
+  const { isOwner, requireAuth } = useAuth();
   const { showToast } = useToast();
   const { data: entries, loading, add, remove } = useCollection("cashbook");
   const { data: credits, add: addCredit, update: updateCredit, remove: removeCredit } = useCollection("credit_tracker");
@@ -160,7 +160,7 @@ export default function CashBook() {
   const totalUdhaar = credits.filter((c) => !c.paidStatus).reduce((s, c) => s + Number(c.amountOwed || 0), 0);
 
   const handleDelete = async () => {
-    if (!deleteData) return;
+    if (!deleteData || !requireAuth()) return;
     try {
       if (deleteData.type === "entry") await remove(deleteData.id);
       if (deleteData.type === "credit") await removeCredit(deleteData.id);
@@ -173,6 +173,7 @@ export default function CashBook() {
   };
 
   const handleMarkPaid = async (id) => {
+    if (!requireAuth()) return;
     try {
       await updateCredit(id, { paidStatus: true });
       showToast("Marked as paid", "success");
@@ -446,6 +447,7 @@ export default function CashBook() {
                               <button
                                 onClick={async (ev) => {
                                   ev.stopPropagation();
+                                  if (!requireAuth()) return;
                                   try {
                                     await updateSupplier(s.id, { pendingPayment: 0 });
                                     showToast("Supplier due cleared", "success");
@@ -486,6 +488,7 @@ export default function CashBook() {
       <Modal open={modal === "entry"} onClose={() => setModal(null)} title={t("addCashEntry", lang)}>
         <EntryForm
           onSave={async (form) => {
+            if (!requireAuth()) return;
             try {
               await add(form);
               setModal(null);
@@ -500,6 +503,7 @@ export default function CashBook() {
       <Modal open={modal === "credit"} onClose={() => setModal(null)} title={t("udhaarKhata", lang)}>
         <CreditForm
           onSave={async (form) => {
+            if (!requireAuth()) return;
             try {
               await addCredit(form);
               setModal(null);
@@ -519,6 +523,7 @@ export default function CashBook() {
         <SupplierForm
           initial={editingSupplier}
           onSave={async (form) => {
+            if (!requireAuth()) return;
             try {
               if (editingSupplier) {
                 const { id: _id, ...payload } = form;

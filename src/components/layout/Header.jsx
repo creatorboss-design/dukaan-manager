@@ -2,6 +2,7 @@ import { useState, useEffect, useRef } from "react";
 import {
   Globe,
   LogOut,
+  LogIn,
   ChevronLeft,
   Menu,
   X,
@@ -23,7 +24,7 @@ import { t, tl, LANGUAGES } from "../../utils/translations";
 import { prefetchRoute } from "../../utils/prefetchRoutes";
 
 export default function Header({ title }) {
-  const { logout, userProfile, isOwner } = useAuth();
+  const { user, logout, userProfile, isOwner, openLoginModal } = useAuth();
   const { lang, toggleLang, shopSettings } = useApp();
   const nav = useNavigate();
   const location = useLocation();
@@ -118,6 +119,15 @@ export default function Header({ title }) {
         </div>
 
         <div className="flex items-center gap-2 shrink-0">
+          {!user && (
+            <button
+              onClick={openLoginModal}
+              className="h-9 px-3 rounded-full bg-[#1F124C] text-white flex items-center gap-1.5 text-xs font-display font-bold shadow-sm hover:bg-[#311F73] active:scale-95 transition-all"
+            >
+              <LogIn size={13} />
+              <span>{t("login", lang)}</span>
+            </button>
+          )}
           <button
             onClick={toggleLang}
             title="Toggle Language"
@@ -147,18 +157,27 @@ export default function Header({ title }) {
             <div className="flex items-center justify-between px-1.5 pb-2.5 mb-2.5 border-b border-[#F0ECFC]">
               <div className="min-w-0">
                 <p className="font-display font-extrabold text-xs text-[#1F124C] truncate">
-                  {userProfile?.name || t("user", lang)}
+                  {user ? (userProfile?.name || t("user", lang)) : t("guest", lang)}
                 </p>
                 <p className="text-[10px] text-[#7B7296] uppercase font-bold tracking-wider">
-                  {tl(userProfile?.role || "staff", lang)}
+                  {user ? tl(userProfile?.role || "staff", lang) : t("loginRequired", lang)}
                 </p>
               </div>
-              <button
-                onClick={handleLogout}
-                className="flex items-center gap-1 text-[11px] font-bold text-rose-600 bg-rose-50 hover:bg-rose-100 px-2.5 py-1.5 rounded-full transition-colors"
-              >
-                <LogOut size={12} /> {t("logout", lang)}
-              </button>
+              {user ? (
+                <button
+                  onClick={handleLogout}
+                  className="flex items-center gap-1 text-[11px] font-bold text-rose-600 bg-rose-50 hover:bg-rose-100 px-2.5 py-1.5 rounded-full transition-colors"
+                >
+                  <LogOut size={12} /> {t("logout", lang)}
+                </button>
+              ) : (
+                <button
+                  onClick={() => { setMenuOpen(false); openLoginModal(); }}
+                  className="flex items-center gap-1 text-[11px] font-bold text-white bg-[#1F124C] hover:bg-[#311F73] px-2.5 py-1.5 rounded-full transition-colors"
+                >
+                  <LogIn size={12} /> {t("login", lang)}
+                </button>
+              )}
             </div>
 
             <div className="grid grid-cols-2 gap-1.5">

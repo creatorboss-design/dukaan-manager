@@ -104,7 +104,7 @@ function PhoneForm({ initial, onSave, lang }) {
 export default function Phones() {
   const [searchParams, setSearchParams] = useSearchParams();
   const { lang } = useApp();
-  const { isOwner } = useAuth();
+  const { isOwner, requireAuth } = useAuth();
   const { showToast } = useToast();
   const { data: phones, loading, add, update, remove } = useCollection("phones");
   const { add: addCash } = useCollection("cashbook");
@@ -125,6 +125,7 @@ export default function Phones() {
   }), [phones, search, statusFilter]);
 
   const handleSave = async (form) => {
+    if (!requireAuth()) return;
     try {
       if (selected) {
         await update(selected.id, form);
@@ -146,7 +147,7 @@ export default function Phones() {
   };
 
   const handleDelete = async () => {
-    if (!deleteId) return;
+    if (!deleteId || !requireAuth()) return;
     try {
       await remove(deleteId);
       showToast("Phone deleted", "success");

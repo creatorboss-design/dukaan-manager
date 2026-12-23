@@ -56,7 +56,7 @@ function StatCard({ icon: Icon, label, value, accentBg, accentText, to, pulse })
 
 export default function Dashboard() {
   const { lang, shopSettings } = useApp();
-  const { userProfile, isOwner } = useAuth();
+  const { user, userProfile, isOwner } = useAuth();
 
   const { data: repairs, error: repairsErr } = useCollection("repairs");
   const { data: inventory, error: inventoryErr } = useCollection("inventory");
@@ -138,7 +138,7 @@ export default function Dashboard() {
           <div className="min-w-0">
             <p className="text-xs text-[#7B7296] font-medium">{t("welcomeBack", lang)}</p>
             <h2 className="font-display text-lg sm:text-xl font-extrabold text-[#1F124C] leading-tight break-words">
-              {userProfile?.name || t("user", lang)} 👋
+              {user ? (userProfile?.name || t("user", lang)) : t("guest", lang)} 👋
             </h2>
           </div>
           <div className="flex items-center gap-2 shrink-0">

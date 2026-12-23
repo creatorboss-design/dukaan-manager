@@ -12,7 +12,7 @@ import { Copy, Check, Users, UserCheck, UserMinus, ShieldAlert } from "lucide-re
 
 export default function Team() {
   const { lang } = useApp();
-  const { user, userProfile, isOwner } = useAuth();
+  const { user, userProfile, isOwner, openLoginModal } = useAuth();
   const { showToast } = useToast();
   const [users, setUsers] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -65,7 +65,16 @@ export default function Team() {
     return (
       <PageWrapper title={t("team", lang)}>
         <div className="bg-[#F4F0FF] border border-[#E5DDFB] rounded-3xl p-8 text-center mt-4 text-sm text-[#7B7296]">
-          {t("ownerTeamMsg", lang)}
+          <p>{user ? t("ownerTeamMsg", lang) : t("loginToViewOwner", lang)}</p>
+          {!user && (
+            <button
+              type="button"
+              onClick={openLoginModal}
+              className="mt-4 bg-[#1F124C] text-white rounded-full px-6 py-2.5 text-xs font-display font-bold hover:bg-[#311F73] active:scale-95 transition-all"
+            >
+              {t("login", lang)}
+            </button>
+          )}
         </div>
       </PageWrapper>
     );

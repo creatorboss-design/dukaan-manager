@@ -3,7 +3,7 @@ import { createPortal } from "react-dom";
 import { X } from "lucide-react";
 import { pushModal, popModal } from "../../hooks/useModalBackStack";
 
-export default function Modal({ open, onClose, title, children }) {
+export default function Modal({ open, onClose, title, children, zClass = "z-[100]" }) {
   useEffect(() => {
     if (!open) return;
     pushModal(onClose);
@@ -24,7 +24,7 @@ export default function Modal({ open, onClose, title, children }) {
 
   return createPortal(
     <div
-      className="fixed inset-0 z-[100] flex items-center justify-center bg-[#1F124C]/55 backdrop-blur-xs p-3 sm:p-5 animate-modal-backdrop"
+      className={`fixed inset-0 ${zClass} flex items-center justify-center bg-[#1F124C]/55 backdrop-blur-xs p-3 sm:p-5 animate-modal-backdrop`}
       onClick={onClose}
     >
       <div

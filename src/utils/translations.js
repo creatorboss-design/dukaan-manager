@@ -300,6 +300,10 @@ export const translations = {
     loginToShop: "Login to Shop",
     noAccount: "Don't have an account?",
     createFreeAccount: "Create a free account",
+    guest: "Guest",
+    loginRequired: "Login Required",
+    loginToSave: "Sign in or create a free shop account to save your data.",
+    loginToViewOwner: "Sign in with an owner account to view this page.",
   },
   hi: {
     appName: "दुकान मैनेजर",
@@ -596,6 +600,10 @@ export const translations = {
     loginToShop: "दुकान में लॉगिन करें",
     noAccount: "क्या आपका अकाउंट नहीं है?",
     createFreeAccount: "मुफ्त अकाउंट बनाएं",
+    guest: "अतिथि",
+    loginRequired: "लॉगिन ज़रूरी है",
+    loginToSave: "अपना डेटा सहेजने के लिए लॉगिन करें या नया दुकान अकाउंट बनाएं।",
+    loginToViewOwner: "यह पेज देखने के लिए मालिक के अकाउंट से लॉगिन करें।",
   },
   ur: {
     appName: "دکان منیجر",
@@ -892,6 +900,10 @@ export const translations = {
     loginToShop: "دکان میں لاگ ان کریں",
     noAccount: "اکاؤنٹ نہیں ہے؟",
     createFreeAccount: "مفت اکاؤنٹ بنائیں",
+    guest: "مہمان",
+    loginRequired: "لاگ ان ضروری ہے",
+    loginToSave: "اپنا ڈیٹا محفوظ کرنے کے لیے لاگ ان کریں یا نیا دکان اکاؤنٹ بنائیں۔",
+    loginToViewOwner: "یہ صفحہ دیکھنے کے لیے مالک کے اکاؤنٹ سے لاگ ان کریں۔",
   },
 };
 
