@@ -6,7 +6,7 @@ import { db } from "../firebase/config";
 import { isElectronApp } from "../utils/platform";
 
 // Keep this in sync with the "version" in package.json.
-const WEB_VERSION = "1.1.8";
+const WEB_VERSION = "1.1.9";
 
 /**
  * Returns true if `latest` is strictly newer than `current` (e.g. "1.1.2" > "1.1.1").

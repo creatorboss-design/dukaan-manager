@@ -51,7 +51,7 @@ export default function Header({ title }) {
   };
 
   const handleBack = () => {
-    if (window.history.length > 1) {
+    if (window.history.state?.idx > 0) {
       nav(-1);
     } else {
       nav("/dashboard");

@@ -198,7 +198,7 @@ export default function Settings() {
         )}
 
         <p className="text-center text-xs text-[#9A90B8] pb-2 font-medium">
-          {t("appName", lang)} v1.1.8 • {t("poweredByFirebase", lang)}
+          {t("appName", lang)} v1.1.9 • {t("poweredByFirebase", lang)}
         </p>
       </div>
     </PageWrapper>

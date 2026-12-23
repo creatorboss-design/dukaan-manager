@@ -115,7 +115,7 @@ export default function Phones() {
   const [deleteId, setDeleteId] = useState(null);
 
   useEffect(() => {
-    if (searchParams.get("new") === "1") { setModal("form"); setSearchParams({}); }
+    if (searchParams.get("new") === "1") { setModal("form"); setSearchParams({}, { replace: true }); }
   }, [searchParams, setSearchParams]);
 
   const filtered = useMemo(() => phones.filter((p) => {

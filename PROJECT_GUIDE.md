@@ -7,7 +7,7 @@
 ## 1. Quick Project Facts
 
 - **App Name:** Dukaan Manager (Mobile Repair Shop Management PWA + Android + Desktop)
-- **Current Version:** `1.1.8` (Android `versionCode`: `10`, SW Cache: `dukaan-manager-v12`)
+- **Current Version:** `1.1.9` (Android `versionCode`: `11`, SW Cache: `dukaan-manager-v13`)
 - **Live Web App:** https://dukaan-manager-6c75b.web.app
 - **Firebase Project ID:** `dukaan-manager-6c75b`
 - **GitHub Repository:** `https://github.com/creatorboss-design/dukaan-manager.git`
@@ -187,6 +187,7 @@ Whenever updating the app for a new version (e.g., `X.Y.Z`, incrementing `versio
 
 ## 6. Version History (Recent Updates)
 
+- **v1.1.9 (`versionCode 11`)**: Fixed Quick Action modal reopen-on-back bug by clearing `?new=1`/`?sell=1`/`?expense=1` with `{ replace: true }` (`Repairs.jsx`, `Inventory.jsx`, `Phones.jsx`, `CashBook.jsx`), fixed duplicate back-stack entry in `useNavigationHistory.js`, and hardened `Header.jsx` `handleBack` to check `window.history.state?.idx > 0`.
 - **v1.1.8 (`versionCode 10`)**: Bypassed the marketing landing page (`Landing.jsx`) and `/download` inside downloadable apps only (Android Capacitor & Windows/Linux Electron via `src/utils/platform.js` `isDownloadableApp()`, using `HashRouter` in Electron `file://` mode) while keeping the website landing page intact in web browsers; enabled open app exploration in downloadable apps with a stacked `LoginModal` (`src/components/shared/LoginModal.jsx` sharing `AuthFormCard.jsx`) triggered via `requireAuth()` before saving, editing, selling, changing status, or deleting any record.
 - **v1.1.7 (`versionCode 9`)**: Completed full 3-language localization (**English**, **Hindi `hi`**, **Urdu `ur` with RTL layout**): expanded `src/utils/translations.js` with `LANGUAGES` + `tl()` helper (so Firestore stored enum values remain intact while displayed text translates everywhere), updated `AppContext.jsx` for `en`/`hi`/`ur` + `documentElement.dir`, upgraded `Settings.jsx` to a 3-language selector and `Header.jsx` cycler, and wired translations across all layout, shared, auth, and feature pages (`Dashboard`, `Repairs`, `Inventory`, `Phones`, `CashBook`, `Customers`, `Analytics`, `Sales`, `Team`, `Settings`, `Login`, `PendingApproval`, `AccountRecovery`).
 - **v1.1.6 (`versionCode 8`)**: Fixed mobile horizontal overflow caused by long usernames in `Dashboard.jsx` greeting + added `overflow-x-clip`/`overflow-x-hidden` on `html`, `body`, `PageWrapper.jsx`, `min-w-0` across grid cards and search inputs (`Dashboard`, `Inventory`, `Repairs`, `Phones`, `CashBook`, `Analytics`, `Sales`) so every screen centers cleanly across all mobile/tablet/desktop viewports.

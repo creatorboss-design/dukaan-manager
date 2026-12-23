@@ -142,7 +142,7 @@ export default function Inventory() {
     if (searchParams.get("sell") === "1") {
       setSelected(null);
       setModal("sell");
-      setSearchParams({});
+      setSearchParams({}, { replace: true });
     }
   }, [searchParams, setSearchParams]);
 

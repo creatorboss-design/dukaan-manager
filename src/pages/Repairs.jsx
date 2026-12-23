@@ -274,7 +274,7 @@ export default function Repairs() {
   useEffect(() => {
     if (searchParams.get("new") === "1") {
       setModalOpen(true);
-      setSearchParams({});
+      setSearchParams({}, { replace: true });
     }
   }, [searchParams, setSearchParams]);
 

@@ -136,7 +136,7 @@ export default function CashBook() {
   const toggleExpand = (id) => setExpandedId((p) => (p === id ? null : id));
 
   useEffect(() => {
-    if (searchParams.get("expense") === "1") { setModal("entry"); setSearchParams({}); }
+    if (searchParams.get("expense") === "1") { setModal("entry"); setSearchParams({}, { replace: true }); }
   }, [searchParams, setSearchParams]);
 
   const filtered = useMemo(() => {

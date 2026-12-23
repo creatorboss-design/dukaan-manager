@@ -11,6 +11,7 @@ const TOP_LEVEL_ROUTES = ["/dashboard", "/login", "/"];
 // extra ones, and so it can be read synchronously by the back-button
 // listener the same way the modal stack in useModalBackStack.js is.
 let pathStack = [];
+let navigatingBackTo = null;
 
 /**
  * Call once near the root of the app (inside the Router). Tracks every
@@ -25,7 +26,15 @@ export function useTrackNavigationHistory() {
 
   useEffect(() => {
     const path = location.pathname;
-    if (path === lastPath.current) return; // avoid duplicate consecutive entries
+    if (navigatingBackTo === path) {
+      navigatingBackTo = null;
+      lastPath.current = path;
+      return;
+    }
+    if (path === lastPath.current || pathStack[pathStack.length - 1] === path) {
+      lastPath.current = path;
+      return;
+    }
     lastPath.current = path;
     pathStack.push(path);
     // Cap the stack so it can't grow unbounded over a long session.
@@ -46,6 +55,7 @@ export function goToPreviousScreen(navigate) {
   const previous = pathStack[pathStack.length - 1];
   if (!previous) return false;
 
+  navigatingBackTo = previous;
   navigate(previous);
   return true;
 }
