@@ -6,7 +6,7 @@ import { useCollection } from "../hooks/useFirestore";
 import { useAuth } from "../contexts/AuthContext";
 import { useApp } from "../contexts/AppContext";
 import { formatINR } from "../utils/formatCurrency";
-import { t } from "../utils/translations";
+import { t, tl } from "../utils/translations";
 import PageWrapper from "../components/layout/PageWrapper";
 import Skeleton from "../components/shared/Skeleton";
 import {
@@ -142,11 +142,12 @@ export default function Analytics() {
   const last7Days = useMemo(() => {
     const days = [];
     const now = new Date();
+    const locale = lang === "hi" ? "hi-IN" : lang === "ur" ? "ur-PK" : "en-IN";
     for (let i = 6; i >= 0; i--) {
       const d = new Date(now);
       d.setDate(now.getDate() - i);
       const key = d.toDateString();
-      const label = d.toLocaleDateString("en-IN", { weekday: "short" });
+      const label = d.toLocaleDateString(locale, { weekday: "short" });
       const dayIncome = cashbook
         .filter((c) => c.type === "income" && toJsDate(c)?.toDateString() === key)
         .reduce((s, c) => s + Number(c.amount || 0), 0);
@@ -157,7 +158,7 @@ export default function Analytics() {
     }
     const maxVal = Math.max(...days.flatMap((d) => [d.dayIncome, d.dayExpense]), 1);
     return { days, maxVal };
-  }, [cashbook]);
+  }, [cashbook, lang]);
 
   const pipelineCounts = useMemo(() => {
     const total = Math.max(repairs.length, 1);
@@ -216,14 +217,23 @@ export default function Analytics() {
     return { perMember, pendingCount, legacyCount };
   }, [teamUsers, filtered]);
 
+  const periodLabel =
+    period === "today"
+      ? t("today", lang)
+      : period === "week"
+      ? t("thisWeek", lang)
+      : period === "month"
+      ? t("thisMonth", lang)
+      : t("allTime", lang);
+
   if (!isOwner) {
     return (
       <PageWrapper title={t("analytics", lang)}>
         <div className="bg-[#F4F0FF] border border-[#E5DDFB] rounded-3xl p-8 text-center mt-4">
           <ShieldAlert size={32} className="mx-auto text-[#6342D8] mb-3" />
-          <p className="font-display font-bold text-[#1F124C] text-base">Owner Access Only</p>
+          <p className="font-display font-bold text-[#1F124C] text-base">{t("ownerAccessOnly", lang)}</p>
           <p className="text-xs text-[#7B7296] mt-1">
-            Only shop owners can view shop analytics and team performance.
+            {t("ownerAnalyticsMsg", lang)}
           </p>
         </div>
       </PageWrapper>
@@ -236,8 +246,8 @@ export default function Analytics() {
         {/* Section Tabs */}
         <div className="flex gap-2">
           {[
-            ["dukaan", "📊 Dukaan Overview"],
-            ["team", "👥 Team Work"],
+            ["dukaan", `📊 ${t("dukaanOverview", lang)}`],
+            ["team", `👥 ${t("teamWork", lang)}`],
           ].map(([key, label]) => (
             <button
               key={key}
@@ -259,7 +269,7 @@ export default function Analytics() {
             ["today", t("today", lang)],
             ["week", t("thisWeek", lang)],
             ["month", t("thisMonth", lang)],
-            ["all", "All Time"],
+            ["all", t("allTime", lang)],
           ].map(([key, label]) => (
             <button
               key={key}
@@ -283,10 +293,10 @@ export default function Analytics() {
             <div className="bg-violet-hero rounded-[1.75rem] p-5 text-white shadow-lg">
               <div className="flex items-center justify-between mb-2">
                 <span className="text-[11px] font-bold uppercase tracking-wider bg-white/20 px-3 py-1 rounded-full">
-                  Net Profit ({period})
+                  {t("netProfit", lang)} ({periodLabel})
                 </span>
                 <span className="text-xs font-mono font-bold bg-white/20 px-2.5 py-1 rounded-full">
-                  {metrics.margin}% margin
+                  {metrics.margin}% {t("margin", lang)}
                 </span>
               </div>
               <p className="font-display text-3xl sm:text-4xl font-extrabold tabular-nums">
@@ -294,11 +304,11 @@ export default function Analytics() {
               </p>
               <div className="grid grid-cols-2 gap-3 mt-4 pt-3 border-t border-white/15 text-xs">
                 <div>
-                  <p className="text-white/75">Total Income</p>
+                  <p className="text-white/75">{t("totalIncome", lang)}</p>
                   <p className="font-display font-bold text-base tabular-nums">{formatINR(metrics.income)}</p>
                 </div>
                 <div>
-                  <p className="text-white/75">Total Expenses</p>
+                  <p className="text-white/75">{t("totalExpenses", lang)}</p>
                   <p className="font-display font-bold text-base tabular-nums">{formatINR(metrics.expense)}</p>
                 </div>
               </div>
@@ -313,12 +323,12 @@ export default function Analytics() {
                   </div>
                   <ArrowUpRight size={15} className="text-[#7B7296]" />
                 </div>
-                <p className="text-[11px] text-[#7B7296] font-semibold">Repairs</p>
+                <p className="text-[11px] text-[#7B7296] font-semibold">{t("repairs", lang)}</p>
                 <p className="font-display text-xl font-extrabold text-[#1F124C] tabular-nums">
                   {metrics.repairsCount}
                 </p>
                 <p className="text-[11px] text-[#6342D8] font-semibold mt-0.5">
-                  {metrics.deliveredRepairs} delivered • Due {formatINR(metrics.pendingBalance)}
+                  {metrics.deliveredRepairs} {t("delivered", lang)} • {t("due", lang)} {formatINR(metrics.pendingBalance)}
                 </p>
               </Link>
 
@@ -329,12 +339,12 @@ export default function Analytics() {
                   </div>
                   <ArrowUpRight size={15} className="text-[#7B7296]" />
                 </div>
-                <p className="text-[11px] text-[#7B7296] font-semibold">Items Sold</p>
+                <p className="text-[11px] text-[#7B7296] font-semibold">{t("itemsSold", lang)}</p>
                 <p className="font-display text-xl font-extrabold text-[#1F124C] tabular-nums">
                   {formatINR(metrics.itemsSalesValue)}
                 </p>
                 <p className="text-[11px] text-emerald-700 font-semibold mt-0.5">
-                  {metrics.unitsSold} units sold
+                  {metrics.unitsSold} {t("unitsSold", lang)}
                 </p>
               </Link>
 
@@ -345,12 +355,12 @@ export default function Analytics() {
                   </div>
                   <ArrowUpRight size={15} className="text-[#7B7296]" />
                 </div>
-                <p className="text-[11px] text-[#7B7296] font-semibold">Phones Sold</p>
+                <p className="text-[11px] text-[#7B7296] font-semibold">{t("phonesSold", lang)}</p>
                 <p className="font-display text-xl font-extrabold text-[#1F124C] tabular-nums">
                   {formatINR(metrics.phonesRevenue)}
                 </p>
                 <p className="text-[11px] text-[#6342D8] font-semibold mt-0.5">
-                  {metrics.soldPhonesCount} sold • Profit {formatINR(metrics.phonesProfit)}
+                  {metrics.soldPhonesCount} {t("sold", lang)} • {t("profit", lang)} {formatINR(metrics.phonesProfit)}
                 </p>
               </Link>
 
@@ -361,12 +371,12 @@ export default function Analytics() {
                   </div>
                   <ArrowUpRight size={15} className="text-[#7B7296]" />
                 </div>
-                <p className="text-[11px] text-[#7B7296] font-semibold">Stock Value</p>
+                <p className="text-[11px] text-[#7B7296] font-semibold">{t("stockValue", lang)}</p>
                 <p className="font-display text-xl font-extrabold text-[#1F124C] tabular-nums">
                   {formatINR(metrics.stockRetailValue)}
                 </p>
                 <p className="text-[11px] text-amber-700 font-semibold mt-0.5">
-                  Cost {formatINR(metrics.stockCostValue)} • {metrics.lowStockCount} low
+                  {t("cost", lang)} {formatINR(metrics.stockCostValue)} • {metrics.lowStockCount} {t("low", lang)}
                 </p>
               </Link>
             </div>
@@ -378,7 +388,7 @@ export default function Analytics() {
                   <Clock size={17} />
                 </div>
                 <div className="min-w-0">
-                  <p className="text-[11px] text-amber-800 font-semibold">Udhaar Pending</p>
+                  <p className="text-[11px] text-amber-800 font-semibold">{t("udhaarPending", lang)}</p>
                   <p className="font-display text-base font-extrabold text-amber-900 tabular-nums">
                     {formatINR(metrics.udhaarDue)}
                   </p>
@@ -389,7 +399,7 @@ export default function Analytics() {
                   <Wallet size={17} />
                 </div>
                 <div className="min-w-0">
-                  <p className="text-[11px] text-rose-800 font-semibold">Supplier Dues</p>
+                  <p className="text-[11px] text-rose-800 font-semibold">{t("supplierDues", lang)}</p>
                   <p className="font-display text-base font-extrabold text-rose-900 tabular-nums">
                     {formatINR(metrics.supplierDue)}
                   </p>
@@ -401,14 +411,14 @@ export default function Analytics() {
             <div className="bg-[#F4F0FF] border border-[#E5DDFB] rounded-3xl p-4">
               <div className="flex items-center justify-between mb-3">
                 <h2 className="font-display text-sm font-extrabold text-[#1F124C] flex items-center gap-2">
-                  <TrendingUp size={16} className="text-[#6342D8]" /> Last 7 Days Cashflow
+                  <TrendingUp size={16} className="text-[#6342D8]" /> {t("last7DaysCashflow", lang)}
                 </h2>
                 <div className="flex items-center gap-3 text-[10px] font-bold">
                   <span className="flex items-center gap-1 text-emerald-700">
-                    <span className="w-2 h-2 rounded-full bg-emerald-500" /> In
+                    <span className="w-2 h-2 rounded-full bg-emerald-500" /> {t("inLabel", lang)}
                   </span>
                   <span className="flex items-center gap-1 text-rose-600">
-                    <span className="w-2 h-2 rounded-full bg-rose-400" /> Out
+                    <span className="w-2 h-2 rounded-full bg-rose-400" /> {t("outLabel", lang)}
                   </span>
                 </div>
               </div>
@@ -436,13 +446,13 @@ export default function Analytics() {
             {/* Repair Pipeline Funnel */}
             <div className="bg-[#F4F0FF] border border-[#E5DDFB] rounded-3xl p-4">
               <h2 className="font-display text-sm font-extrabold text-[#1F124C] mb-3">
-                🔧 Live Repair Pipeline ({repairs.length} total)
+                🔧 {t("liveRepairPipeline", lang)} ({repairs.length} {t("total", lang).toLowerCase()})
               </h2>
               <div className="space-y-2">
                 {pipelineCounts.map((s) => (
                   <div key={s.status} className="bg-white rounded-2xl px-3.5 py-2.5 border border-[#ECE6FC]">
                     <div className="flex justify-between text-xs mb-1">
-                      <span className="font-semibold text-[#1F124C]">{s.status}</span>
+                      <span className="font-semibold text-[#1F124C]">{tl(s.status, lang)}</span>
                       <span className="font-bold text-[#6342D8] tabular-nums">{s.count}</span>
                     </div>
                     <div className="h-1.5 bg-[#F4F0FF] rounded-full overflow-hidden">
@@ -460,7 +470,7 @@ export default function Analytics() {
             {topIssues.length > 0 && (
               <div className="bg-[#F4F0FF] border border-[#E5DDFB] rounded-3xl p-4">
                 <h2 className="font-display text-sm font-extrabold text-[#1F124C] mb-3">
-                  🛠️ Top Issues ({period})
+                  🛠️ {t("topIssues", lang)} ({periodLabel})
                 </h2>
                 <div className="space-y-2">
                   {topIssues.map(([issue, count]) => (
@@ -480,17 +490,17 @@ export default function Analytics() {
           <div className="space-y-4">
             <div className="bg-violet-hero rounded-3xl p-4 text-white flex items-center justify-between shadow-md">
               <div>
-                <p className="text-xs text-white/75 font-semibold">Team Members</p>
+                <p className="text-xs text-white/75 font-semibold">{t("teamMembers", lang)}</p>
                 <p className="font-display text-2xl font-extrabold">
-                  {teamStats.perMember.length} Active
-                  {teamStats.pendingCount > 0 ? ` · ${teamStats.pendingCount} Pending` : ""}
+                  {teamStats.perMember.length} {t("active", lang)}
+                  {teamStats.pendingCount > 0 ? ` · ${teamStats.pendingCount} ${t("pending", lang)}` : ""}
                 </p>
               </div>
               <Link
                 to="/team"
                 className="bg-white text-[#1F124C] rounded-full px-4 py-2 text-xs font-display font-bold hover:bg-[#F4F0FF] transition-colors"
               >
-                Manage Team
+                {t("manageTeam", lang)}
               </Link>
             </div>
 
@@ -518,40 +528,40 @@ export default function Analytics() {
                                 m.role === "owner" ? "bg-[#1F124C] text-white" : "bg-[#CBB9FC] text-[#1F124C]"
                               }`}
                             >
-                              {m.role}
+                              {tl(m.role, lang)}
                             </span>
                           </div>
                           <p className="text-[11px] text-[#7B7296] truncate">{m.email}</p>
                         </div>
                       </div>
                       <span className="bg-white border border-[#E5DDFB] text-[#6342D8] text-xs font-bold px-3 py-1 rounded-full shrink-0 tabular-nums">
-                        {m.totalActions} actions
+                        {m.totalActions} {t("actions", lang)}
                       </span>
                     </div>
 
                     <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center">
                       <div className="bg-white rounded-2xl p-2.5 border border-[#ECE6FC]">
-                        <p className="text-[10px] text-[#7B7296] font-semibold">Repairs</p>
+                        <p className="text-[10px] text-[#7B7296] font-semibold">{t("repairs", lang)}</p>
                         <p className="font-display font-extrabold text-sm text-[#1F124C] tabular-nums">
                           {m.repairsLogged}
                         </p>
-                        <p className="text-[10px] text-emerald-600 font-semibold">{m.repairsDelivered} done</p>
+                        <p className="text-[10px] text-emerald-600 font-semibold">{m.repairsDelivered} {t("done", lang)}</p>
                       </div>
                       <div className="bg-white rounded-2xl p-2.5 border border-[#ECE6FC]">
-                        <p className="text-[10px] text-[#7B7296] font-semibold">Item Sales</p>
+                        <p className="text-[10px] text-[#7B7296] font-semibold">{t("itemSales", lang)}</p>
                         <p className="font-display font-extrabold text-sm text-[#1F124C] tabular-nums">
                           {formatINR(m.salesRevenue)}
                         </p>
-                        <p className="text-[10px] text-[#6342D8] font-semibold">{m.salesUnits} units</p>
+                        <p className="text-[10px] text-[#6342D8] font-semibold">{m.salesUnits} {t("units", lang)}</p>
                       </div>
                       <div className="bg-white rounded-2xl p-2.5 border border-[#ECE6FC]">
-                        <p className="text-[10px] text-[#7B7296] font-semibold">Phones</p>
+                        <p className="text-[10px] text-[#7B7296] font-semibold">{t("phones", lang)}</p>
                         <p className="font-display font-extrabold text-sm text-[#1F124C] tabular-nums">
                           {m.phonesHandled}
                         </p>
                       </div>
                       <div className="bg-white rounded-2xl p-2.5 border border-[#ECE6FC]">
-                        <p className="text-[10px] text-[#7B7296] font-semibold">Cash Entries</p>
+                        <p className="text-[10px] text-[#7B7296] font-semibold">{t("cashEntries", lang)}</p>
                         <p className="font-display font-extrabold text-sm text-[#1F124C] tabular-nums">
                           {m.cashLogged}
                         </p>

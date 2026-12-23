@@ -26,14 +26,7 @@ export default function BottomNav() {
         className="pointer-events-auto max-w-lg mx-auto bg-[#1F124C]/95 backdrop-blur-md rounded-full px-1.5 py-1.5 shadow-[0_14px_34px_-8px_rgba(31,18,76,0.6)] border border-white/10 flex items-center justify-between gap-0.5"
       >
         {links.map(({ to, icon: Icon, key }) => {
-          const label =
-            key === "team"
-              ? "Team"
-              : key === "settings"
-              ? "Settings"
-              : lang === "en" && key === "cashbook"
-              ? "Cashbook"
-              : t(key, lang);
+          const label = t(key, lang);
 
           return (
             <NavLink

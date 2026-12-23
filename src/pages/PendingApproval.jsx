@@ -1,8 +1,11 @@
 import { useAuth } from "../contexts/AuthContext";
+import { useApp } from "../contexts/AppContext";
+import { t } from "../utils/translations";
 import { Clock } from "lucide-react";
 
 export default function PendingApproval() {
   const { logout } = useAuth();
+  const { lang } = useApp();
 
   return (
     <div className="min-h-screen bg-violet-hero flex flex-col items-center justify-center p-6">
@@ -11,19 +14,19 @@ export default function PendingApproval() {
           <Clock size={30} />
         </div>
         <h1 className="font-display text-2xl font-extrabold text-[#1F124C] mb-2">
-          Pending Approval
+          {t("pendingApproval", lang)}
         </h1>
         <p className="text-[#7B7296] text-sm mb-4 leading-relaxed">
-          Your account has been created, and is waiting for your shop owner to approve access.
+          {t("pendingApprovalMsg", lang)}
         </p>
         <div className="bg-[#F4F0FF] border border-[#E5DDFB] rounded-2xl p-3.5 text-xs text-[#1F124C] font-medium mb-6">
-          ✅ This screen updates <strong>automatically</strong> once approved — no refresh needed.
+          ✅ {t("autoApproveNote", lang)}
         </div>
         <button
           onClick={logout}
           className="w-full bg-[#1F124C] text-white rounded-full px-6 py-3.5 font-display font-bold text-sm shadow-lg active:scale-95 transition-all hover:bg-[#311F73]"
         >
-          Sign Out
+          {t("signOut", lang)}
         </button>
       </div>
     </div>

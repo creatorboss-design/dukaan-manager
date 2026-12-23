@@ -55,14 +55,14 @@ function EntryForm({ onSave, lang, initial }) {
                 : "text-[#7B7296] hover:text-[#1F124C]"
             }`}
           >
-            {tp === "income" ? "💰 Income" : "💸 Expense"}
+            {tp === "income" ? `💰 ${t("income", lang)}` : `💸 ${t("expense", lang)}`}
           </button>
         ))}
       </div>
       <Select label={t("category", lang)} value={form.category} onChange={set("category")} options={cats} />
       <Input label={`${t("amount", lang)} (₹)`} type="number" value={form.amount} onChange={set("amount")} required min="0" />
-      <Input label={t("description", lang)} value={form.description} onChange={set("description")} placeholder="Details..." />
-      <Input label="Date" type="date" value={form.date} onChange={set("date")} />
+      <Input label={t("description", lang)} value={form.description} onChange={set("description")} placeholder={t("detailsPlaceholder", lang)} />
+      <Input label={t("date", lang)} type="date" value={form.date} onChange={set("date")} />
       {formError && <p className="text-rose-600 text-xs mb-3 font-medium">{formError}</p>}
       <BigButton type="submit">{t("save", lang)}</BigButton>
     </form>
@@ -85,9 +85,9 @@ function CreditForm({ onSave, lang }) {
     }}>
       <Input label={t("customerName", lang)} value={form.customerName} onChange={set("customerName")} required />
       <Input label={t("phone", lang)} value={form.phone} onChange={set("phone")} />
-      <Input label="Amount Owed (₹)" type="number" value={form.amountOwed} onChange={set("amountOwed")} required />
-      <Input label="Due Date" type="date" value={form.dueDate} onChange={set("dueDate")} />
-      <Input label="Notes" value={form.notes} onChange={set("notes")} />
+      <Input label={`${t("amountOwed", lang)} (₹)`} type="number" value={form.amountOwed} onChange={set("amountOwed")} required />
+      <Input label={t("dueDate", lang)} type="date" value={form.dueDate} onChange={set("dueDate")} />
+      <Input label={t("notes", lang)} value={form.notes} onChange={set("notes")} />
       {formError && <p className="text-rose-600 text-xs mb-3 font-medium">{formError}</p>}
       <BigButton type="submit">{t("save", lang)}</BigButton>
     </form>
@@ -108,10 +108,10 @@ function SupplierForm({ initial, onSave, lang }) {
         setFormError(err.message);
       }
     }}>
-      <Input label="Supplier Name" value={form.name} onChange={set("name")} required />
+      <Input label={t("supplierName", lang)} value={form.name} onChange={set("name")} required />
       <Input label={t("contact", lang)} value={form.contact} onChange={set("contact")} />
-      <Input label="Pending Payment (₹)" type="number" value={form.pendingPayment} onChange={set("pendingPayment")} />
-      <Input label="Notes" value={form.notes} onChange={set("notes")} />
+      <Input label={`${t("pendingPayment", lang)} (₹)`} type="number" value={form.pendingPayment} onChange={set("pendingPayment")} />
+      <Input label={t("notes", lang)} value={form.notes} onChange={set("notes")} />
       {formError && <p className="text-rose-600 text-xs mb-3 font-medium">{formError}</p>}
       <BigButton type="submit">{t("save", lang)}</BigButton>
     </form>
@@ -186,7 +186,7 @@ export default function CashBook() {
       <div className="pt-2 space-y-4">
         {/* Top Section Tabs */}
         <div className="flex gap-2 overflow-x-auto no-scrollbar">
-          {[["hisab", "💰 Hisab"], ["udhaar", "🤝 Udhaar"], ["suppliers", "🚚 Suppliers"]].map(([key, label]) => (
+          {[["hisab", `💰 ${t("hisab", lang)}`], ["udhaar", `🤝 ${t("udhaar", lang)}`], ["suppliers", `🚚 ${t("suppliers", lang)}`]].map(([key, label]) => (
             <button
               key={key}
               onClick={() => setTab(key)}
@@ -205,7 +205,7 @@ export default function CashBook() {
           <>
             {/* Period filter */}
             <div className="flex gap-2 overflow-x-auto no-scrollbar">
-              {[["today", t("today", lang)], ["week", t("thisWeek", lang)], ["month", t("thisMonth", lang)], ["all", "All"]].map(([key, label]) => (
+              {[["today", t("today", lang)], ["week", t("thisWeek", lang)], ["month", t("thisMonth", lang)], ["all", t("all", lang)]].map(([key, label]) => (
                 <button
                   key={key}
                   onClick={() => setPeriod(key)}
@@ -223,19 +223,19 @@ export default function CashBook() {
             {isOwner && (
               <div className="grid grid-cols-3 gap-2">
                 <div className="min-w-0 bg-emerald-50 border border-emerald-200 rounded-3xl p-3 text-center">
-                  <p className="text-[11px] text-emerald-700 font-semibold">Income</p>
+                  <p className="text-[11px] text-emerald-700 font-semibold">{t("income", lang)}</p>
                   <p className="font-display text-sm sm:text-lg font-extrabold text-emerald-800 tabular-nums mt-0.5 truncate">
                     {formatINR(totals.income)}
                   </p>
                 </div>
                 <div className="min-w-0 bg-rose-50 border border-rose-200 rounded-3xl p-3 text-center">
-                  <p className="text-[11px] text-rose-700 font-semibold">Expense</p>
+                  <p className="text-[11px] text-rose-700 font-semibold">{t("expense", lang)}</p>
                   <p className="font-display text-sm sm:text-lg font-extrabold text-rose-700 tabular-nums mt-0.5 truncate">
                     {formatINR(totals.expense)}
                   </p>
                 </div>
                 <div className={`min-w-0 rounded-3xl p-3 text-center border ${totals.profit >= 0 ? "bg-[#F4F0FF] border-[#E5DDFB]" : "bg-amber-50 border-amber-200"}`}>
-                  <p className={`text-[11px] font-semibold ${totals.profit >= 0 ? "text-[#6342D8]" : "text-amber-700"}`}>Profit</p>
+                  <p className={`text-[11px] font-semibold ${totals.profit >= 0 ? "text-[#6342D8]" : "text-amber-700"}`}>{t("profit", lang)}</p>
                   <p className={`font-display text-sm sm:text-lg font-extrabold tabular-nums mt-0.5 truncate ${totals.profit >= 0 ? "text-[#1F124C]" : "text-amber-800"}`}>
                     {formatINR(totals.profit)}
                   </p>
@@ -248,7 +248,7 @@ export default function CashBook() {
                 onClick={() => setModal("entry")}
                 className="flex-1 bg-[#1F124C] text-white rounded-full py-3 font-display font-bold text-sm flex items-center justify-center gap-2 shadow-md hover:bg-[#311F73] active:scale-[0.99] transition-all"
               >
-                <Plus size={16} /> Add Entry
+                <Plus size={16} /> {t("addEntry", lang)}
               </button>
               <button
                 onClick={() => exportToCSV(entries, "cashbook")}
@@ -300,7 +300,7 @@ export default function CashBook() {
                       </div>
                       {expandedId === e.id && e.description && (
                         <div className="pt-2 border-t border-[#E5DDFB] text-xs text-[#5E547D] bg-white rounded-2xl px-3 py-2 animate-pop-in">
-                          <strong className="text-[#1F124C]">Notes:</strong> {e.description}
+                          <strong className="text-[#1F124C]">{t("notes", lang)}:</strong> {e.description}
                         </div>
                       )}
                     </div>
@@ -314,7 +314,7 @@ export default function CashBook() {
           <>
             <div className="bg-violet-hero rounded-3xl p-4 text-white flex items-center justify-between shadow-md">
               <span className="text-xs font-semibold uppercase tracking-wider text-white/80">
-                Total Outstanding
+                {t("totalOutstanding", lang)}
               </span>
               <span className="font-display text-2xl font-extrabold tabular-nums">
                 {formatINR(totalUdhaar)}
@@ -325,7 +325,7 @@ export default function CashBook() {
               onClick={() => setModal("credit")}
               className="w-full bg-[#1F124C] text-white rounded-full py-3 font-display font-bold text-sm flex items-center justify-center gap-2 shadow-md hover:bg-[#311F73] active:scale-[0.99] transition-all"
             >
-              <Plus size={16} /> Add Udhaar Entry
+              <Plus size={16} /> {t("addUdhaarEntry", lang)}
             </button>
 
             <div className="space-y-2.5">
@@ -350,7 +350,7 @@ export default function CashBook() {
                       <div>
                         <p className="font-display font-bold text-[#1F124C] text-sm">{c.customerName}</p>
                         <p className="text-xs text-[#7B7296] mt-0.5">
-                          {c.phone} {c.dueDate ? `• Due: ${c.dueDate}` : ""}
+                          {c.phone} {c.dueDate ? `• ${t("due", lang)}: ${c.dueDate}` : ""}
                         </p>
                       </div>
                       <div className="flex items-center gap-2">
@@ -370,7 +370,7 @@ export default function CashBook() {
                     </div>
                     {expandedId === c.id && c.notes && (
                       <div className="mt-2 pt-2 border-t border-[#E5DDFB] text-xs text-[#5E547D] bg-white rounded-2xl px-3 py-2">
-                        <strong className="text-[#1F124C]">Notes:</strong> {c.notes}
+                        <strong className="text-[#1F124C]">{t("notes", lang)}:</strong> {c.notes}
                       </div>
                     )}
                     <div className="flex gap-2 mt-3">
@@ -387,7 +387,7 @@ export default function CashBook() {
                           onClick={(ev) => { ev.stopPropagation(); openExternal(waLink); }}
                           className="text-xs font-bold text-white bg-emerald-500 rounded-full px-3.5 py-1.5 hover:bg-emerald-600 active:scale-95 transition-all inline-flex items-center gap-1"
                         >
-                          💬 Remind
+                          💬 {t("remind", lang)}
                         </button>
                       )}
                     </div>
@@ -404,7 +404,7 @@ export default function CashBook() {
               onClick={() => { setEditingSupplier(null); setModal("supplier"); }}
               className="w-full bg-[#1F124C] text-white rounded-full py-3 font-display font-bold text-sm flex items-center justify-center gap-2 shadow-md hover:bg-[#311F73] active:scale-[0.99] transition-all"
             >
-              <Plus size={16} /> Add Supplier
+              <Plus size={16} /> {t("addSupplier", lang)}
             </button>
             <div className="space-y-2.5">
               {suppliers.length === 0 ? (
@@ -426,7 +426,7 @@ export default function CashBook() {
                       <div className="flex items-center gap-1.5">
                         {Number(s.pendingPayment) > 0 && (
                           <span className="text-xs font-bold text-amber-800 bg-amber-100 px-3 py-1 rounded-full tabular-nums">
-                            Due: {formatINR(s.pendingPayment)}
+                            {t("due", lang)}: {formatINR(s.pendingPayment)}
                           </span>
                         )}
                         {isOwner && (
@@ -472,7 +472,7 @@ export default function CashBook() {
                     </div>
                     {expandedId === s.id && s.notes && (
                       <div className="mt-2 pt-2 border-t border-[#E5DDFB] text-xs text-[#5E547D] bg-white rounded-2xl px-3 py-2 animate-pop-in">
-                        <strong className="text-[#1F124C]">Notes:</strong> {s.notes}
+                        <strong className="text-[#1F124C]">{t("notes", lang)}:</strong> {s.notes}
                       </div>
                     )}
                   </div>
@@ -483,7 +483,7 @@ export default function CashBook() {
         )}
       </div>
 
-      <Modal open={modal === "entry"} onClose={() => setModal(null)} title="Add Cash Entry">
+      <Modal open={modal === "entry"} onClose={() => setModal(null)} title={t("addCashEntry", lang)}>
         <EntryForm
           onSave={async (form) => {
             try {
@@ -514,7 +514,7 @@ export default function CashBook() {
       <Modal
         open={modal === "supplier"}
         onClose={() => { setModal(null); setEditingSupplier(null); }}
-        title={editingSupplier ? "Edit Supplier" : "Add Supplier"}
+        title={editingSupplier ? t("editSupplier", lang) : t("addSupplier", lang)}
       >
         <SupplierForm
           initial={editingSupplier}
@@ -542,8 +542,8 @@ export default function CashBook() {
         open={!!deleteData}
         onClose={() => setDeleteData(null)}
         onConfirm={handleDelete}
-        title="Confirm Deletion"
-        message="Are you sure you want to delete this record? This action cannot be undone."
+        title={t("confirmDelete", lang)}
+        message={t("deleteConfirmMsg", lang)}
       />
     </PageWrapper>
   );

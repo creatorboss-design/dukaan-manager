@@ -19,7 +19,7 @@ import {
 import { useNavigate, useLocation, Link } from "react-router-dom";
 import { useAuth } from "../../contexts/AuthContext";
 import { useApp } from "../../contexts/AppContext";
-import { t } from "../../utils/translations";
+import { t, tl, LANGUAGES } from "../../utils/translations";
 import { prefetchRoute } from "../../utils/prefetchRoutes";
 
 export default function Header({ title }) {
@@ -77,7 +77,7 @@ export default function Header({ title }) {
       ? [
           { to: "/analytics", icon: BarChart3, label: t("analytics", lang) },
           { to: "/sales", icon: ShoppingBag, label: t("sales", lang) },
-          { to: "/team", icon: UserCheck, label: "Team" },
+          { to: "/team", icon: UserCheck, label: t("team", lang) },
         ]
       : []),
     { to: "/settings", icon: Settings, label: t("settings", lang) },
@@ -102,7 +102,7 @@ export default function Header({ title }) {
               aria-label="Go back"
               className="w-10 h-10 rounded-full bg-white text-[#1F124C] flex items-center justify-center shadow-sm border border-[#E5DDFB] hover:bg-[#F4F0FF] active:scale-90 transition-all shrink-0"
             >
-              <ChevronLeft size={20} />
+              <ChevronLeft size={20} className="rtl:rotate-180" />
             </button>
           )}
           <div className="min-w-0">
@@ -124,7 +124,7 @@ export default function Header({ title }) {
             className="h-9 px-3 rounded-full bg-white text-[#1F124C] flex items-center gap-1.5 text-xs font-bold shadow-sm border border-[#E5DDFB] hover:bg-[#F4F0FF] active:scale-95 transition-all"
           >
             <Globe size={15} className="text-[#6342D8]" />
-            <span>{lang === "en" ? "EN" : "हिं"}</span>
+            <span>{LANGUAGES.find((l) => l.code === lang)?.short || "EN"}</span>
           </button>
 
           <button
@@ -143,14 +143,14 @@ export default function Header({ title }) {
 
         {/* Screen-3 inspired floating Quick Navigation Menu */}
         {menuOpen && (
-          <div className="absolute right-4 top-16 w-72 bg-white rounded-[1.75rem] shadow-[0_20px_50px_-12px_rgba(31,18,76,0.35)] border border-[#E5DDFB] p-3.5 z-50 animate-pop-in">
+          <div className="absolute end-4 top-16 w-72 bg-white rounded-[1.75rem] shadow-[0_20px_50px_-12px_rgba(31,18,76,0.35)] border border-[#E5DDFB] p-3.5 z-50 animate-pop-in">
             <div className="flex items-center justify-between px-1.5 pb-2.5 mb-2.5 border-b border-[#F0ECFC]">
               <div className="min-w-0">
                 <p className="font-display font-extrabold text-xs text-[#1F124C] truncate">
-                  {userProfile?.name || "User"}
+                  {userProfile?.name || t("user", lang)}
                 </p>
                 <p className="text-[10px] text-[#7B7296] uppercase font-bold tracking-wider">
-                  {userProfile?.role || "staff"}
+                  {tl(userProfile?.role || "staff", lang)}
                 </p>
               </div>
               <button

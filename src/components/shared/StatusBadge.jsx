@@ -1,3 +1,6 @@
+import { useApp } from "../../contexts/AppContext";
+import { tl } from "../../utils/translations";
+
 const STATUS_COLORS = {
   Received:        "bg-[#F4F0FF] text-[#4C2E9C] border border-[#E2DCF8]",
   Diagnosing:      "bg-amber-50 text-amber-700 border border-amber-200",
@@ -8,9 +11,10 @@ const STATUS_COLORS = {
 };
 
 export default function StatusBadge({ status }) {
+  const { lang } = useApp();
   return (
     <span className={`px-3 py-1 rounded-full text-[11px] font-bold tracking-wide whitespace-nowrap ${STATUS_COLORS[status] || STATUS_COLORS.Received}`}>
-      {status}
+      {tl(status, lang)}
     </span>
   );
 }

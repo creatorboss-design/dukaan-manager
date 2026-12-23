@@ -4,12 +4,16 @@ import { doc, getDoc, updateDoc } from "firebase/firestore";
 import { useAuth } from "./AuthContext";
 
 const AppContext = createContext(null);
+const VALID_LANGS = ["en", "hi", "ur"];
 
 export function AppProvider({ children }) {
   const { userProfile } = useAuth();
   const shopId = userProfile?.shopId;
 
-  const [lang, setLang] = useState(localStorage.getItem("lang") || "en");
+  const [lang, setLang] = useState(() => {
+    const saved = localStorage.getItem("lang");
+    return VALID_LANGS.includes(saved) ? saved : "en";
+  });
   const [shopSettings, setShopSettings] = useState({
     shopName: "My Repair Shop",
     gst: "",
@@ -18,16 +22,26 @@ export function AppProvider({ children }) {
     warrantyDays: 30,
   });
 
-  const toggleLang = () => {
-    const next = lang === "en" ? "hi" : "en";
-    setLang(next);
-    localStorage.setItem("lang", next);
+  const setLanguage = (next) => {
+    const resolved = VALID_LANGS.includes(next) ? next : "en";
+    setLang(resolved);
+    localStorage.setItem("lang", resolved);
   };
+
+  const toggleLang = () => {
+    const idx = VALID_LANGS.indexOf(lang);
+    const next = VALID_LANGS[(idx + 1) % VALID_LANGS.length];
+    setLanguage(next);
+  };
+
+  useEffect(() => {
+    document.documentElement.lang = lang;
+    document.documentElement.dir = lang === "ur" ? "rtl" : "ltr";
+  }, [lang]);
 
   const saveSettings = async (settings) => {
     if (!shopId) return { ok: false, error: "Shop ID missing" };
     try {
-      // We map shopName to name for the shops doc
       const updateData = { ...settings, name: settings.shopName };
       await updateDoc(doc(db, "shops", shopId), updateData);
       setShopSettings((prev) => ({ ...prev, ...settings }));
@@ -54,7 +68,7 @@ export function AppProvider({ children }) {
   }, [shopId]);
 
   return (
-    <AppContext.Provider value={{ lang, toggleLang, shopSettings, saveSettings }}>
+    <AppContext.Provider value={{ lang, setLanguage, toggleLang, shopSettings, saveSettings }}>
       {children}
     </AppContext.Provider>
   );

@@ -3,12 +3,15 @@ import { collection, query, onSnapshot, doc, updateDoc, where } from "firebase/f
 import { db } from "../firebase/config";
 import { useAuth } from "../contexts/AuthContext";
 import { useToast } from "../contexts/ToastContext";
+import { useApp } from "../contexts/AppContext";
 import { friendlyError } from "../utils/friendlyError";
+import { t, tl } from "../utils/translations";
 import PageWrapper from "../components/layout/PageWrapper";
 import Skeleton from "../components/shared/Skeleton";
 import { Copy, Check, Users, UserCheck, UserMinus, ShieldAlert } from "lucide-react";
 
 export default function Team() {
+  const { lang } = useApp();
   const { user, userProfile, isOwner } = useAuth();
   const { showToast } = useToast();
   const [users, setUsers] = useState([]);
@@ -60,9 +63,9 @@ export default function Team() {
 
   if (!isOwner) {
     return (
-      <PageWrapper title="Team">
+      <PageWrapper title={t("team", lang)}>
         <div className="bg-[#F4F0FF] border border-[#E5DDFB] rounded-3xl p-8 text-center mt-4 text-sm text-[#7B7296]">
-          Access Denied. Only Shop Owners can manage the team.
+          {t("ownerTeamMsg", lang)}
         </div>
       </PageWrapper>
     );
@@ -72,16 +75,16 @@ export default function Team() {
   const activeUsers = users.filter((u) => u.role !== "pending");
 
   return (
-    <PageWrapper title="Team Management">
+    <PageWrapper title={t("teamManagement", lang)}>
       <div className="pt-2 space-y-5">
         {/* Shop Code Hero Card */}
         <div className="bg-violet-hero rounded-[1.75rem] p-6 text-white text-center shadow-lg">
           <div className="w-12 h-12 bg-white/20 backdrop-blur-md rounded-2xl flex items-center justify-center mx-auto mb-3 border border-white/25">
             <Users size={22} />
           </div>
-          <h2 className="font-display text-lg font-extrabold">Invite Staff</h2>
+          <h2 className="font-display text-lg font-extrabold">{t("inviteStaff", lang)}</h2>
           <p className="text-xs text-white/80 mt-1 mb-4">
-            Share this Shop Code with your staff so they can join your team.
+            {t("shareShopCode", lang)}
           </p>
 
           <div className="flex items-center justify-center gap-2 bg-white rounded-full px-4 py-2.5 max-w-xs mx-auto shadow-md">
@@ -102,7 +105,7 @@ export default function Team() {
         {pendingUsers.length > 0 && (
           <div>
             <h3 className="font-display text-sm font-extrabold text-[#1F124C] flex items-center gap-2 mb-3">
-              <ShieldAlert size={16} className="text-amber-500" /> Pending Approvals
+              <ShieldAlert size={16} className="text-amber-500" /> {t("pendingApprovals", lang)}
             </h3>
             <div className="space-y-2.5">
               {pendingUsers.map((u) => (
@@ -118,7 +121,7 @@ export default function Team() {
                     onClick={() => updateRole(u.id, "staff")}
                     className="bg-emerald-600 text-white px-4 py-2 rounded-full text-xs font-display font-bold hover:bg-emerald-700 shadow-sm shrink-0"
                   >
-                    Approve
+                    {t("approve", lang)}
                   </button>
                 </div>
               ))}
@@ -129,7 +132,7 @@ export default function Team() {
         {/* Active Team */}
         <div>
           <h3 className="font-display text-sm font-extrabold text-[#1F124C] flex items-center gap-2 mb-3">
-            <UserCheck size={16} className="text-[#6342D8]" /> Active Team
+            <UserCheck size={16} className="text-[#6342D8]" /> {t("activeTeam", lang)}
           </h3>
 
           {loading ? (
@@ -145,7 +148,7 @@ export default function Team() {
                     <p className="font-display font-bold text-[#1F124C] truncate">
                       {u.name}{" "}
                       {u.id === user?.uid && (
-                        <span className="text-xs font-normal text-[#7B7296]">(You)</span>
+                        <span className="text-xs font-normal text-[#7B7296]">({t("you", lang)})</span>
                       )}
                     </p>
                     <p className="text-xs text-[#7B7296] truncate">{u.email}</p>
@@ -156,7 +159,7 @@ export default function Team() {
                           : "bg-[#CBB9FC] text-[#1F124C]"
                       }`}
                     >
-                      {u.role}
+                      {tl(u.role, lang)}
                     </span>
                   </div>
                   {u.id !== user?.uid && (

@@ -183,9 +183,9 @@ export default function Sales() {
       <PageWrapper title={t("sales", lang)}>
         <div className="bg-[#F4F0FF] border border-[#E5DDFB] rounded-3xl p-8 text-center mt-4">
           <ShieldAlert size={32} className="mx-auto text-[#6342D8] mb-3" />
-          <p className="font-display font-bold text-[#1F124C] text-base">Owner Access Only</p>
+          <p className="font-display font-bold text-[#1F124C] text-base">{t("ownerAccessOnly", lang)}</p>
           <p className="text-xs text-[#7B7296] mt-1">
-            Only shop owners can view the full selling ledger.
+            {t("ownerSalesMsg", lang)}
           </p>
         </div>
       </PageWrapper>
@@ -198,12 +198,12 @@ export default function Sales() {
         {/* Search + CSV Export */}
         <div className="flex gap-2 items-center">
           <div className="flex-1 min-w-0 relative">
-            <Search size={16} className="absolute left-4 top-1/2 -translate-y-1/2 text-[#7B7296]" />
+            <Search size={16} className="absolute start-4 top-1/2 -translate-y-1/2 text-[#7B7296]" />
             <input
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search item, phone, customer, staff…"
-              className="w-full pl-10 pr-4 py-3 bg-[#F4F0FF] border border-[#E5DDFB] rounded-full text-sm text-[#1F124C] placeholder:text-[#9A90B8] focus:outline-none focus:ring-2 focus:ring-[#6342D8]/30"
+              placeholder={t("searchSalesPlaceholder", lang)}
+              className="w-full ps-10 pe-4 py-3 bg-[#F4F0FF] border border-[#E5DDFB] rounded-full text-sm text-[#1F124C] placeholder:text-[#9A90B8] focus:outline-none focus:ring-2 focus:ring-[#6342D8]/30"
             />
           </div>
           <button
@@ -221,7 +221,7 @@ export default function Sales() {
             ["today", t("today", lang)],
             ["week", t("thisWeek", lang)],
             ["month", t("thisMonth", lang)],
-            ["all", "All Time"],
+            ["all", t("allTime", lang)],
           ].map(([key, label]) => (
             <button
               key={key}
@@ -240,10 +240,10 @@ export default function Sales() {
         {/* Type Pills */}
         <div className="flex gap-2 overflow-x-auto no-scrollbar">
           {[
-            ["all", "All Sales"],
-            ["item", "📦 Items"],
-            ["phone", "📱 Phones"],
-            ["repair", "🔧 Repairs / Other"],
+            ["all", t("allSales", lang)],
+            ["item", `📦 ${t("items", lang)}`],
+            ["phone", `📱 ${t("phones", lang)}`],
+            ["repair", `🔧 ${t("repairsOther", lang)}`],
           ].map(([key, label]) => (
             <button
               key={key}
@@ -263,10 +263,10 @@ export default function Sales() {
         <div className="bg-violet-hero rounded-[1.75rem] p-5 text-white shadow-lg">
           <div className="flex items-center justify-between mb-1">
             <span className="text-[11px] font-bold uppercase tracking-wider bg-white/20 px-3 py-1 rounded-full inline-flex items-center gap-1.5">
-              <ShoppingBag size={12} /> Total Sold ({filtered.length})
+              <ShoppingBag size={12} /> {t("totalSold", lang)} ({filtered.length})
             </span>
             <span className="text-xs font-mono font-semibold text-white/80">
-              {summary.totalUnits} units
+              {summary.totalUnits} {t("units", lang)}
             </span>
           </div>
           <p className="font-display text-3xl sm:text-4xl font-extrabold tabular-nums mt-2">
@@ -274,15 +274,15 @@ export default function Sales() {
           </p>
           <div className="grid grid-cols-3 gap-2 mt-4 pt-3 border-t border-white/15 text-xs">
             <div className="min-w-0">
-              <p className="text-white/70">Items</p>
+              <p className="text-white/70">{t("items", lang)}</p>
               <p className="font-display font-bold tabular-nums truncate">{formatINR(summary.itemsAmount)}</p>
             </div>
             <div className="min-w-0">
-              <p className="text-white/70">Phones</p>
+              <p className="text-white/70">{t("phones", lang)}</p>
               <p className="font-display font-bold tabular-nums truncate">{formatINR(summary.phonesAmount)}</p>
             </div>
             <div className="min-w-0">
-              <p className="text-white/70">Top Seller</p>
+              <p className="text-white/70">{t("topSeller", lang)}</p>
               <p className="font-display font-bold truncate">
                 {summary.topItem ? `${summary.topItem[0]} (${summary.topItem[1]})` : "—"}
               </p>
@@ -298,7 +298,7 @@ export default function Sales() {
             <div className="w-14 h-14 rounded-2xl bg-white flex items-center justify-center mx-auto mb-3 shadow-xs text-[#6342D8]">
               <ShoppingBag size={26} />
             </div>
-            <p className="font-display font-bold text-[#1F124C] text-sm">No sales found in this period</p>
+            <p className="font-display font-bold text-[#1F124C] text-sm">{t("noSalesPeriod", lang)}</p>
           </div>
         ) : (
           <div className="space-y-2.5">
@@ -324,11 +324,11 @@ export default function Sales() {
                           {s.title}
                         </p>
                         <span className="text-[10px] font-bold bg-white text-[#6342D8] px-2 py-0.5 rounded-full border border-[#E5DDFB]">
-                          {s.kindLabel}
+                          {s.kind === "item" ? t("items", lang) : s.kind === "phone" ? t("phones", lang) : s.kindLabel}
                         </span>
                       </div>
                       <p className="text-xs text-[#7B7296] mt-0.5">
-                        Qty: <strong className="text-[#1F124C]">{s.qty}</strong> × {formatINR(s.unitPrice)}
+                        {t("qty", lang)}: <strong className="text-[#1F124C]">{s.qty}</strong> × {formatINR(s.unitPrice)}
                         {s.subtitle ? ` • ${s.subtitle}` : ""}
                       </p>
                     </div>
@@ -340,7 +340,7 @@ export default function Sales() {
                     </p>
                     {s.profit !== null && (
                       <p className={`text-[10px] font-bold tabular-nums ${s.profit >= 0 ? "text-emerald-600" : "text-rose-600"}`}>
-                        {s.profit >= 0 ? "+" : ""}{formatINR(s.profit)} profit
+                        {s.profit >= 0 ? "+" : ""}{formatINR(s.profit)} {t("profit", lang)}
                       </p>
                     )}
                   </div>
@@ -354,12 +354,12 @@ export default function Sales() {
                   <div className="flex items-center gap-2">
                     {s.customerName && (
                       <span>
-                        Customer: <strong className="text-[#1F124C]">{s.customerName}</strong>
+                        {t("customer", lang)}: <strong className="text-[#1F124C]">{s.customerName}</strong>
                       </span>
                     )}
                     {s.soldBy && (
                       <span className="bg-white px-2 py-0.5 rounded-full border border-[#ECE6FC] font-semibold text-[#1F124C]">
-                        By {s.soldBy}
+                        {t("by", lang)} {s.soldBy}
                       </span>
                     )}
                   </div>

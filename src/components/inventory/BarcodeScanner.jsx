@@ -1,8 +1,11 @@
 import { useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
 import { Html5QrcodeScanner } from "html5-qrcode";
+import { useApp } from "../../contexts/AppContext";
+import { t } from "../../utils/translations";
 
 export default function BarcodeScanner({ onScan, onClose }) {
+  const { lang } = useApp();
   const scannerRef = useRef(null);
 
   useEffect(() => {
@@ -43,7 +46,7 @@ export default function BarcodeScanner({ onScan, onClose }) {
       >
         <div className="px-5 py-4 shrink-0">
           <h2 className="text-base font-display font-extrabold text-[#1F124C] text-center">
-            📷 Scan Barcode / QR
+            📷 {t("scanBarcodeTitle", lang)}
           </h2>
         </div>
         <div className="bg-white rounded-t-[1.75rem] p-4 overflow-y-auto flex-1">
@@ -52,7 +55,7 @@ export default function BarcodeScanner({ onScan, onClose }) {
             onClick={onClose}
             className="w-full mt-4 bg-[#F4F0FF] text-[#1F124C] rounded-full py-3 font-display font-bold text-sm hover:bg-[#EAE3FF] active:scale-95 transition-all"
           >
-            Cancel
+            {t("cancel", lang)}
           </button>
         </div>
       </div>

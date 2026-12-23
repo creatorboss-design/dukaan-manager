@@ -6,7 +6,7 @@ import { useCollection } from "../hooks/useFirestore";
 import { useApp } from "../contexts/AppContext";
 import { useAuth } from "../contexts/AuthContext";
 import { useToast } from "../contexts/ToastContext";
-import { t } from "../utils/translations";
+import { t, tl } from "../utils/translations";
 import { exportToCSV } from "../utils/exportCSV";
 import PageWrapper from "../components/layout/PageWrapper";
 import Modal from "../components/shared/Modal";
@@ -20,18 +20,18 @@ import { Plus, Search, Download, Calculator, Trash2, Smartphone } from "lucide-r
 const CONDITIONS = ["Excellent", "Good", "Fair", "Poor"];
 const EXCHANGE_RATES = { Excellent: 0.65, Good: 0.5, Fair: 0.35, Poor: 0.2 };
 
-function ExchangeCalc({ onClose }) {
+function ExchangeCalc({ onClose, lang }) {
   const [mrp, setMrp] = useState("");
   const [condition, setCondition] = useState("Good");
   const estimated = mrp ? Math.round(Number(mrp) * (EXCHANGE_RATES[condition] || 0.5)) : null;
   return (
     <div>
-      <Input label="Original MRP / Market Price (₹)" type="number" value={mrp} onChange={(e) => setMrp(e.target.value)} />
-      <Select label="Condition" value={condition} onChange={(e) => setCondition(e.target.value)} options={CONDITIONS} />
+      <Input label={`${t("originalMrp", lang)} (₹)`} type="number" value={mrp} onChange={(e) => setMrp(e.target.value)} />
+      <Select label={t("condition", lang)} value={condition} onChange={(e) => setCondition(e.target.value)} options={CONDITIONS} />
       {estimated !== null && (
         <div className="bg-violet-hero rounded-3xl p-5 mt-3 text-center text-white shadow-lg">
           <p className="text-xs font-semibold uppercase tracking-wider text-white/75 mb-1">
-            Estimated Exchange Value
+            {t("estimatedExchangeValue", lang)}
           </p>
           <p className="font-display text-3xl font-extrabold tabular-nums">{formatINR(estimated)}</p>
         </div>
@@ -40,7 +40,7 @@ function ExchangeCalc({ onClose }) {
         onClick={onClose}
         className="w-full mt-4 bg-[#F4F0FF] text-[#1F124C] rounded-full py-3 font-display font-bold text-sm hover:bg-[#EAE3FF] transition-colors"
       >
-        Close
+        {t("close", lang)}
       </button>
     </div>
   );
@@ -72,28 +72,28 @@ function PhoneForm({ initial, onSave, lang }) {
     }}>
       <div className="grid grid-cols-2 gap-2.5">
         <Input label={t("brand", lang)} value={form.brand} onChange={set("brand")} required />
-        <Input label="Model" value={form.model} onChange={set("model")} required />
+        <Input label={t("model", lang)} value={form.model} onChange={set("model")} required />
       </div>
       <Input label={t("imei", lang)} value={form.imei} onChange={set("imei")} placeholder="15-digit IMEI" />
       <Select label={t("condition", lang)} value={form.condition} onChange={set("condition")} options={CONDITIONS} />
       <div className="bg-[#F4F0FF] border border-[#E5DDFB] rounded-2xl p-3.5 mb-3">
-        <p className="text-[11px] font-bold text-[#6342D8] tracking-wider mb-2">PURCHASE</p>
+        <p className="text-[11px] font-bold text-[#6342D8] tracking-wider mb-2">{t("purchase", lang)}</p>
         <div className="grid grid-cols-2 gap-2">
-          <Input label="Purchase Price (₹)" type="number" value={form.purchasePrice} onChange={set("purchasePrice")} />
-          <Input label="Seller Name" value={form.sellerName} onChange={set("sellerName")} />
+          <Input label={`${t("purchasePrice", lang)} (₹)`} type="number" value={form.purchasePrice} onChange={set("purchasePrice")} />
+          <Input label={t("sellerName", lang)} value={form.sellerName} onChange={set("sellerName")} />
         </div>
       </div>
       <div className="bg-[#F4F0FF] border border-[#E5DDFB] rounded-2xl p-3.5 mb-3">
-        <p className="text-[11px] font-bold text-[#6342D8] tracking-wider mb-2">SALE (fill when sold)</p>
+        <p className="text-[11px] font-bold text-[#6342D8] tracking-wider mb-2">{t("saleSection", lang)}</p>
         <div className="grid grid-cols-2 gap-2">
-          <Input label="Sale Price (₹)" type="number" value={form.salePrice} onChange={set("salePrice")} />
-          <Input label="Buyer Name" value={form.buyerName} onChange={set("buyerName")} />
+          <Input label={`${t("salePrice", lang)} (₹)`} type="number" value={form.salePrice} onChange={set("salePrice")} />
+          <Input label={t("buyerName", lang)} value={form.buyerName} onChange={set("buyerName")} />
         </div>
-        <Input label="Buyer Phone" value={form.buyerPhone} onChange={set("buyerPhone")} />
+        <Input label={t("buyerPhone", lang)} value={form.buyerPhone} onChange={set("buyerPhone")} />
       </div>
       <div className="grid grid-cols-2 gap-2.5">
-        <Input label="Warranty (days)" type="number" value={form.warrantyDays} onChange={set("warrantyDays")} />
-        <Select label="Status" value={form.status} onChange={set("status")} options={["In Stock", "Sold"]} />
+        <Input label={`${t("warranty", lang)} (${t("days", lang)})`} type="number" value={form.warrantyDays} onChange={set("warrantyDays")} />
+        <Select label={t("status", lang)} value={form.status} onChange={set("status")} options={["In Stock", "Sold"]} />
       </div>
       {formError && <p className="text-rose-600 text-xs mb-3 font-medium">{formError}</p>}
       <BigButton type="submit">{t("save", lang)}</BigButton>
@@ -161,12 +161,12 @@ export default function Phones() {
       <div className="pt-2 space-y-4">
         <div className="flex gap-2 items-center">
           <div className="flex-1 min-w-0 relative">
-            <Search size={16} className="absolute left-4 top-1/2 -translate-y-1/2 text-[#7B7296]" />
+            <Search size={16} className="absolute start-4 top-1/2 -translate-y-1/2 text-[#7B7296]" />
             <input
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search brand, model, IMEI…"
-              className="w-full pl-10 pr-4 py-3 bg-[#F4F0FF] border border-[#E5DDFB] rounded-full text-sm text-[#1F124C] placeholder:text-[#9A90B8] focus:outline-none focus:ring-2 focus:ring-[#6342D8]/30"
+              placeholder={t("searchPhonesPlaceholder", lang)}
+              className="w-full ps-10 pe-4 py-3 bg-[#F4F0FF] border border-[#E5DDFB] rounded-full text-sm text-[#1F124C] placeholder:text-[#9A90B8] focus:outline-none focus:ring-2 focus:ring-[#6342D8]/30"
             />
           </div>
           <button
@@ -185,7 +185,7 @@ export default function Phones() {
           </button>
           <button
             onClick={() => { setSelected(null); setModal("form"); }}
-            title="Add Phone"
+            title={t("addPhone", lang)}
             className="w-11 h-11 rounded-full bg-[#1F124C] text-white flex items-center justify-center shadow-md hover:bg-[#311F73] active:scale-95 transition-all shrink-0"
           >
             <Plus size={20} />
@@ -203,7 +203,7 @@ export default function Phones() {
                   : "bg-white border border-[#E2DCF8] text-[#1F124C] hover:bg-[#F4F0FF]"
               }`}
             >
-              {s}
+              {tl(s, lang)}
             </button>
           ))}
         </div>
@@ -229,7 +229,7 @@ export default function Phones() {
                         {p.brand} {p.model}
                       </p>
                       <p className="text-xs text-[#7B7296] mt-0.5">
-                        {p.condition} {p.imei ? `• IMEI: ${p.imei}` : ""}
+                        {tl(p.condition, lang)} {p.imei ? `• IMEI: ${p.imei}` : ""}
                       </p>
                     </div>
                     <span
@@ -239,17 +239,17 @@ export default function Phones() {
                           : "bg-[#CBB9FC] text-[#1F124C]"
                       }`}
                     >
-                      {p.status}
+                      {tl(p.status, lang)}
                     </span>
                   </div>
 
                   {isOwner && (
                     <div className="bg-white border border-[#ECE6FC] rounded-2xl px-3.5 py-2.5 text-xs text-[#5E547D] mb-3 flex flex-wrap items-center justify-between gap-2">
                       <span className="tabular-nums">
-                        Buy: <strong className="text-[#1F124C]">{formatINR(p.purchasePrice)}</strong>
+                        {t("buy", lang)}: <strong className="text-[#1F124C]">{formatINR(p.purchasePrice)}</strong>
                         {p.salePrice ? (
                           <>
-                            {" "}→ Sell: <strong className="text-[#1F124C]">{formatINR(p.salePrice)}</strong>
+                            {" "}→ {t("sell", lang)}: <strong className="text-[#1F124C]">{formatINR(p.salePrice)}</strong>
                           </>
                         ) : null}
                       </span>
@@ -289,19 +289,19 @@ export default function Phones() {
         </div>
       </div>
 
-      <Modal open={modal === "form"} onClose={() => { setModal(null); setSelected(null); }} title={selected ? "Edit Phone" : "Add Phone"}>
+      <Modal open={modal === "form"} onClose={() => { setModal(null); setSelected(null); }} title={selected ? t("editPhone", lang) : t("addPhone", lang)}>
         <PhoneForm initial={selected} onSave={handleSave} lang={lang} />
       </Modal>
-      <Modal open={modal === "calc"} onClose={() => setModal(null)} title="Exchange Calculator">
-        <ExchangeCalc onClose={() => setModal(null)} />
+      <Modal open={modal === "calc"} onClose={() => setModal(null)} title={t("exchangeCalc", lang)}>
+        <ExchangeCalc onClose={() => setModal(null)} lang={lang} />
       </Modal>
 
       <ConfirmDialog
         open={!!deleteId}
         onClose={() => setDeleteId(null)}
         onConfirm={handleDelete}
-        title="Delete Phone?"
-        message="Are you sure you want to delete this phone record? This action cannot be undone."
+        title={t("confirmDelete", lang)}
+        message={t("deleteConfirmMsg", lang)}
       />
     </PageWrapper>
   );

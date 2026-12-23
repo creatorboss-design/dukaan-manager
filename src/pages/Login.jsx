@@ -1,12 +1,15 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../contexts/AuthContext";
+import { useApp } from "../contexts/AppContext";
+import { t, LANGUAGES } from "../utils/translations";
 import BigButton from "../components/shared/BigButton";
 import Input from "../components/shared/Input";
-import { Wrench, Store, Users, ArrowLeft, Sparkles } from "lucide-react";
+import { Wrench, Store, Users, ArrowLeft, Sparkles, Globe } from "lucide-react";
 
 export default function Login() {
   const { login, registerOwner, registerStaff, resetPassword } = useAuth();
+  const { lang, toggleLang } = useApp();
   const nav = useNavigate();
 
   // mode can be "login", "select", "owner", "staff", or "forgot"
@@ -77,11 +80,11 @@ export default function Login() {
             onClick={() => setMode("login")}
             className="inline-flex items-center gap-1.5 text-xs font-bold text-[#7B7296] mb-6 hover:text-[#1F124C] transition-colors bg-[#F4F0FF] px-3 py-1.5 rounded-full"
           >
-            <ArrowLeft size={14} /> Back to login
+            <ArrowLeft size={14} className="rtl:rotate-180" /> {t("backToLogin", lang)}
           </button>
 
-          <h2 className="font-display text-2xl font-extrabold text-[#1F124C] mb-1">Create Account</h2>
-          <p className="text-sm text-[#7B7296] mb-6">Choose how you want to use Dukaan Manager.</p>
+          <h2 className="font-display text-2xl font-extrabold text-[#1F124C] mb-1">{t("createAccount", lang)}</h2>
+          <p className="text-sm text-[#7B7296] mb-6">{t("chooseRoleDesc", lang)}</p>
 
           <button
             onClick={() => setMode("owner")}
@@ -91,9 +94,9 @@ export default function Login() {
               <Store size={22} />
             </div>
             <div>
-              <h3 className="font-display font-bold text-[#1F124C] text-base">Shop Owner</h3>
+              <h3 className="font-display font-bold text-[#1F124C] text-base">{t("shopOwner", lang)}</h3>
               <p className="text-xs text-[#7B7296] mt-1 leading-relaxed">
-                Create a new shop, get your Shop Code, and manage everything.
+                {t("shopOwnerDesc", lang)}
               </p>
             </div>
           </button>
@@ -106,9 +109,9 @@ export default function Login() {
               <Users size={22} />
             </div>
             <div>
-              <h3 className="font-display font-bold text-[#1F124C] text-base">Staff Member</h3>
+              <h3 className="font-display font-bold text-[#1F124C] text-base">{t("staffMember", lang)}</h3>
               <p className="text-xs text-[#7B7296] mt-1 leading-relaxed">
-                I have a Shop Code and want to join an existing team.
+                {t("staffMemberDesc", lang)}
               </p>
             </div>
           </button>
@@ -125,15 +128,15 @@ export default function Login() {
             onClick={() => { setMode("login"); setResetSent(false); setError(""); }}
             className="inline-flex items-center gap-1.5 text-xs font-bold text-[#7B7296] mb-6 hover:text-[#1F124C] transition-colors bg-[#F4F0FF] px-3 py-1.5 rounded-full"
           >
-            <ArrowLeft size={14} /> Back to login
+            <ArrowLeft size={14} className="rtl:rotate-180" /> {t("backToLogin", lang)}
           </button>
 
           <div className="text-center mb-6">
             <div className="w-14 h-14 bg-violet-hero rounded-2xl mx-auto flex items-center justify-center shadow-lg mb-4">
               <Wrench size={26} className="text-white" />
             </div>
-            <h1 className="font-display text-2xl font-extrabold text-[#1F124C]">Reset Password</h1>
-            <p className="text-[#7B7296] text-xs mt-1">Enter your email and we&apos;ll send a reset link.</p>
+            <h1 className="font-display text-2xl font-extrabold text-[#1F124C]">{t("resetPassword", lang)}</h1>
+            <p className="text-[#7B7296] text-xs mt-1">{t("resetPassDesc", lang)}</p>
           </div>
 
           {resetSent ? (
@@ -145,15 +148,15 @@ export default function Login() {
                 onClick={() => { setMode("login"); setResetSent(false); }}
                 className="text-[#6342D8] font-bold text-sm hover:underline"
               >
-                Back to login
+                {t("backToLogin", lang)}
               </button>
             </div>
           ) : (
             <form onSubmit={handleResetPassword} className="space-y-3">
-              <Input label="Email Address" type="email" value={form.email} onChange={set("email")} placeholder="you@example.com" required />
+              <Input label={t("emailAddress", lang)} type="email" value={form.email} onChange={set("email")} placeholder="you@example.com" required />
               {error && <p className="text-rose-600 text-xs bg-rose-50 border border-rose-200 p-3 rounded-2xl font-medium">{error}</p>}
               <BigButton type="submit" disabled={loading} className="mt-2">
-                {loading ? "Sending..." : "Send Reset Link"}
+                {loading ? t("sending", lang) : t("sendResetLink", lang)}
               </BigButton>
             </form>
           )}
@@ -166,27 +169,39 @@ export default function Login() {
     <div className="min-h-screen bg-violet-hero flex flex-col justify-between">
       {/* Screen-1 inspired top hero band */}
       <div className="px-6 pt-10 pb-8 max-w-md mx-auto w-full text-white">
-        {mode !== "login" ? (
+        <div className="flex items-center justify-between gap-2 mb-6">
+          {mode !== "login" ? (
+            <button
+              onClick={() => setMode("select")}
+              className="inline-flex items-center gap-1.5 text-xs font-semibold bg-white/15 backdrop-blur-md border border-white/20 px-3.5 py-1.5 rounded-full hover:bg-white/25 transition-all"
+            >
+              <ArrowLeft size={14} className="rtl:rotate-180" /> {t("back", lang)}
+            </button>
+          ) : (
+            <div className="inline-flex items-center gap-1.5 bg-white/20 backdrop-blur-md border border-white/25 rounded-full px-3.5 py-1.5 text-xs font-semibold">
+              <span>{t("appName", lang)}</span>
+              <Sparkles size={13} />
+            </div>
+          )}
           <button
-            onClick={() => setMode("select")}
-            className="inline-flex items-center gap-1.5 text-xs font-semibold bg-white/15 backdrop-blur-md border border-white/20 px-3.5 py-1.5 rounded-full hover:bg-white/25 transition-all mb-6"
+            type="button"
+            onClick={toggleLang}
+            className="inline-flex items-center gap-1.5 bg-white/20 backdrop-blur-md border border-white/25 rounded-full px-3 py-1.5 text-xs font-bold hover:bg-white/30 transition-all"
           >
-            <ArrowLeft size={14} /> Back
+            <Globe size={13} />
+            <span>{LANGUAGES.find((l) => l.code === lang)?.short || "EN"}</span>
           </button>
-        ) : (
-          <div className="inline-flex items-center gap-1.5 bg-white/20 backdrop-blur-md border border-white/25 rounded-full px-3.5 py-1.5 text-xs font-semibold mb-6">
-            <span>Dukaan Manager</span>
-            <Sparkles size={13} />
-          </div>
-        )}
+        </div>
 
         <h1 className="font-display text-3xl sm:text-4xl font-extrabold tracking-tight leading-tight">
-          {mode === "login" ? "Manage every repair." : mode === "owner" ? "Launch your shop." : "Join your team."}
+          {mode === "login"
+            ? t("manageEveryRepair", lang)
+            : mode === "owner"
+            ? t("launchYourShop", lang)
+            : t("joinYourTeam", lang)}
         </h1>
         <p className="text-white/80 text-sm mt-2">
-          {mode === "login"
-            ? "Sign in to access your counter, stock, and cashbook."
-            : "Set up your account in seconds."}
+          {mode === "login" ? t("signInDesc", lang) : t("setupDesc", lang)}
         </p>
       </div>
 
@@ -194,16 +209,16 @@ export default function Login() {
       <div className="bg-white rounded-t-[2.25rem] shadow-[0_-16px_45px_-12px_rgba(31,18,76,0.35)] px-6 pt-8 pb-10 w-full max-w-md mx-auto flex-1 sm:flex-none sm:mb-8 sm:rounded-[2.25rem]">
         <form onSubmit={handleSubmit} className="space-y-3">
           {mode !== "login" && (
-            <Input label="Your Name" value={form.name} onChange={set("name")} placeholder="Full name" required />
+            <Input label={t("yourName", lang)} value={form.name} onChange={set("name")} placeholder={t("yourName", lang)} required />
           )}
 
           {mode === "owner" && (
-            <Input label="Shop Name" value={form.shopName} onChange={set("shopName")} placeholder="e.g. Rahul Mobile Repair" required />
+            <Input label={t("shopName", lang)} value={form.shopName} onChange={set("shopName")} placeholder="e.g. Rahul Mobile Repair" required />
           )}
 
           {mode === "staff" && (
             <Input
-              label="Shop Code"
+              label={t("shopCode", lang)}
               value={form.shopId}
               onChange={set("shopId")}
               placeholder="e.g. A1B2C3"
@@ -212,8 +227,8 @@ export default function Login() {
             />
           )}
 
-          <Input label="Email Address" type="email" value={form.email} onChange={set("email")} placeholder="you@example.com" required />
-          <Input label="Password" type="password" value={form.password} onChange={set("password")} placeholder="••••••••" required />
+          <Input label={t("emailAddress", lang)} type="email" value={form.email} onChange={set("email")} placeholder="you@example.com" required />
+          <Input label={t("password", lang)} type="password" value={form.password} onChange={set("password")} placeholder="••••••••" required />
 
           {mode === "login" && (
             <div className="flex justify-end -mt-1 pb-1">
@@ -222,7 +237,7 @@ export default function Login() {
                 onClick={() => { setMode("forgot"); setError(""); }}
                 className="text-xs font-semibold text-[#6342D8] hover:underline"
               >
-                Forgot password?
+                {t("forgotPassword", lang)}
               </button>
             </div>
           )}
@@ -234,18 +249,18 @@ export default function Login() {
           )}
 
           <BigButton type="submit" disabled={loading} className="mt-2">
-            {loading ? "Please wait..." : mode === "login" ? "Login to Shop" : "Create Account"}
+            {loading ? t("pleaseWait", lang) : mode === "login" ? t("loginToShop", lang) : t("createAccount", lang)}
           </BigButton>
         </form>
 
         {mode === "login" && (
           <div className="mt-6 pt-5 border-t border-[#F0ECFC] text-center">
-            <p className="text-[#7B7296] text-xs">Don&apos;t have an account?</p>
+            <p className="text-[#7B7296] text-xs">{t("noAccount", lang)}</p>
             <button
               onClick={() => setMode("select")}
               className="mt-2 w-full py-3 rounded-full bg-[#F4F0FF] text-[#1F124C] font-display font-bold text-sm hover:bg-[#EAE3FF] transition-colors"
             >
-              Create a free account
+              {t("createFreeAccount", lang)}
             </button>
           </div>
         )}

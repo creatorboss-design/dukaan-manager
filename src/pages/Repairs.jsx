@@ -8,7 +8,7 @@ import { useCollection } from "../hooks/useFirestore";
 import { useApp } from "../contexts/AppContext";
 import { useAuth } from "../contexts/AuthContext";
 import { useToast } from "../contexts/ToastContext";
-import { t } from "../utils/translations";
+import { t, tl } from "../utils/translations";
 import { uploadToCloudinary } from "../utils/cloudinary";
 import PageWrapper from "../components/layout/PageWrapper";
 import Modal from "../components/shared/Modal";
@@ -58,8 +58,8 @@ function RepairForm({ initial, onSave, lang, allRepairs }) {
   const repeatWarning = useMemo(() => {
     if (!form.phone || form.phone.length < 5) return null;
     const prev = allRepairs.filter((r) => r.phone === form.phone && r.issue === form.issue && r.id !== initial?.id);
-    return prev.length > 0 ? `⚠ This customer had the same issue before (${prev.length}x)` : null;
-  }, [form.phone, form.issue, allRepairs, initial?.id]);
+    return prev.length > 0 ? `⚠ ${t("repeatCustomer", lang)} (${prev.length}x)` : null;
+  }, [form.phone, form.issue, allRepairs, initial?.id, lang]);
 
   const handleSubmit = (e) => {
     e.preventDefault();
@@ -91,7 +91,7 @@ function RepairForm({ initial, onSave, lang, allRepairs }) {
       </div>
       {initial && <Select label={t("status", lang)} value={form.status} onChange={set("status")} options={STATUSES} />}
       <div className="mb-4">
-        <label className="block text-xs font-semibold text-[#5E547D] mb-1.5 ml-1">Notes</label>
+        <label className="block text-xs font-semibold text-[#5E547D] mb-1.5 ml-1">{t("notes", lang)}</label>
         <textarea
           value={form.notes}
           onChange={set("notes")}
@@ -152,7 +152,7 @@ function RepairCard({ repair, onEdit, onStatusChange, onDelete, onUpload, upload
               </p>
               {balance > 0 && (
                 <p className="text-[11px] font-semibold text-[#6342D8] tabular-nums">
-                  Due {formatINR(balance)}
+                  {t("due", lang)} {formatINR(balance)}
                 </p>
               )}
             </div>
@@ -165,7 +165,7 @@ function RepairCard({ repair, onEdit, onStatusChange, onDelete, onUpload, upload
             <button
               key={s}
               onClick={() => onStatusChange(repair.id, s)}
-              title={s}
+              title={tl(s, lang)}
               className={`flex-1 h-2 rounded-full transition-all duration-300 ${
                 STATUS_ORDER[repair.status] >= STATUS_ORDER[s] ? "bg-[#6342D8]" : "bg-[#EAE3FF]"
               }`}
@@ -228,7 +228,7 @@ function RepairCard({ repair, onEdit, onStatusChange, onDelete, onUpload, upload
             className="flex items-center gap-1 text-xs font-bold text-white bg-emerald-500 rounded-full py-2 px-3 hover:bg-emerald-600 active:scale-95 transition-all"
             title="Notify customer via WhatsApp"
           >
-            💬 Notify
+            💬 {t("notify", lang)}
           </button>
         )}
 
@@ -241,7 +241,7 @@ function RepairCard({ repair, onEdit, onStatusChange, onDelete, onUpload, upload
               : "bg-[#CBB9FC] text-[#1F124C] hover:bg-[#BCA5FA] active:scale-95"
           }`}
         >
-          <Check size={13} /> Done
+          <Check size={13} /> {t("done", lang)}
         </button>
 
         {isOwner && (
@@ -365,12 +365,12 @@ export default function Repairs() {
         {/* Search Pill + Add CTA */}
         <div className="flex gap-2 items-center">
           <div className="flex-1 min-w-0 relative">
-            <Search size={16} className="absolute left-4 top-1/2 -translate-y-1/2 text-[#7B7296]" />
+            <Search size={16} className="absolute start-4 top-1/2 -translate-y-1/2 text-[#7B7296]" />
             <input
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder={`${t("search", lang)} customer, phone, device…`}
-              className="w-full pl-10 pr-4 py-3 bg-[#F4F0FF] border border-[#E5DDFB] rounded-full text-sm text-[#1F124C] placeholder:text-[#9A90B8] focus:outline-none focus:ring-2 focus:ring-[#6342D8]/30"
+              placeholder={t("searchRepairsPlaceholder", lang)}
+              className="w-full ps-10 pe-4 py-3 bg-[#F4F0FF] border border-[#E5DDFB] rounded-full text-sm text-[#1F124C] placeholder:text-[#9A90B8] focus:outline-none focus:ring-2 focus:ring-[#6342D8]/30"
             />
           </div>
           <button
@@ -397,7 +397,7 @@ export default function Repairs() {
                     : "bg-white border border-[#E2DCF8] text-[#1F124C] hover:bg-[#F4F0FF]"
                 }`}
               >
-                {s}{count !== null ? ` (${count})` : ""}
+                {tl(s, lang)}{count !== null ? ` (${count})` : ""}
               </button>
             );
           })}
@@ -435,7 +435,7 @@ export default function Repairs() {
       <Modal
         open={modalOpen}
         onClose={() => { setModalOpen(false); setEditRepair(null); }}
-        title={editRepair ? "Edit Repair" : t("newRepair", lang)}
+        title={editRepair ? t("editRepair", lang) : t("newRepair", lang)}
       >
         <RepairForm
           initial={editRepair}
@@ -449,8 +449,8 @@ export default function Repairs() {
         open={!!deleteId}
         onClose={() => setDeleteId(null)}
         onConfirm={handleDelete}
-        title="Delete Repair?"
-        message="Are you sure you want to delete this repair record? This action cannot be undone."
+        title={t("confirmDelete", lang)}
+        message={t("deleteConfirmMsg", lang)}
       />
     </PageWrapper>
   );

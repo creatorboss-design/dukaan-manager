@@ -6,8 +6,11 @@ import Modal from "./Modal";
 import BigButton from "./BigButton";
 import { downloadAndInstallUpdate } from "../../utils/appUpdate";
 import { useToast } from "../../contexts/ToastContext";
+import { useApp } from "../../contexts/AppContext";
+import { t } from "../../utils/translations";
 
 export default function UpdateBanner() {
+  const { lang } = useApp();
   const { updateAvailable, latest, currentVersionName } =
     useAppUpdateCheck();
 
@@ -70,7 +73,7 @@ export default function UpdateBanner() {
           ) : (
             <RefreshCw size={15} className="text-[#CBB9FC] shrink-0" />
           )}
-          <span>Update available (v{latest.versionName}) — tap to update</span>
+          <span>{t("updateAvailable", lang)} (v{latest.versionName}) — {t("tapToUpdate", lang)}</span>
         </button>
 
         <button
@@ -89,7 +92,7 @@ export default function UpdateBanner() {
       >
         <div>
           <p className="text-sm text-[#7B7296] mb-1">
-            You&apos;re currently on v{currentVersionName}
+            {t("currentlyOn", lang)} v{currentVersionName}
           </p>
 
           {latest.releaseNotes && (
@@ -118,7 +121,7 @@ export default function UpdateBanner() {
               onClick={handleUpdate}
               className="w-full mt-2"
             >
-              {isAndroid ? "Update Now" : "Refresh & Update"}
+              {isAndroid ? t("updateNow", lang) : t("refreshUpdate", lang)}
             </BigButton>
           )}
         </div>

@@ -11,7 +11,7 @@ import { useCollection } from "../hooks/useFirestore";
 import { useApp } from "../contexts/AppContext";
 import { useAuth } from "../contexts/AuthContext";
 import { useToast } from "../contexts/ToastContext";
-import { t } from "../utils/translations";
+import { t, tl } from "../utils/translations";
 import { exportToCSV } from "../utils/exportCSV";
 import PageWrapper from "../components/layout/PageWrapper";
 import Modal from "../components/shared/Modal";
@@ -36,26 +36,26 @@ function ItemForm({ initial, onSave, lang, suppliers }) {
 
   return (
     <form onSubmit={(e) => { e.preventDefault(); onSave(form); }}>
-      <Input label="Item Name" value={form.itemName} onChange={set("itemName")} required />
+      <Input label={t("itemName", lang)} value={form.itemName} onChange={set("itemName")} required />
       <Select label={t("category", lang)} value={form.category} onChange={set("category")} options={CATEGORIES} />
       <div className="grid grid-cols-2 gap-2.5">
         <Input label={t("quantity", lang)} type="number" value={form.quantity} onChange={set("quantity")} required min="0" />
-        <Input label="Low Stock Alert" type="number" value={form.lowStockThreshold} onChange={set("lowStockThreshold")} min="0" />
+        <Input label={t("lowStockAlert", lang)} type="number" value={form.lowStockThreshold} onChange={set("lowStockThreshold")} min="0" />
       </div>
       <div className="grid grid-cols-2 gap-2.5">
-        <Input label="Cost Price (₹)" type="number" value={form.costPrice} onChange={set("costPrice")} min="0" />
-        <Input label="Selling Price (₹)" type="number" value={form.sellingPrice} onChange={set("sellingPrice")} required min="0" />
+        <Input label={`${t("costPrice", lang)} (₹)`} type="number" value={form.costPrice} onChange={set("costPrice")} min="0" />
+        <Input label={`${t("sellingPrice", lang)} (₹)`} type="number" value={form.sellingPrice} onChange={set("sellingPrice")} required min="0" />
       </div>
       <div className="flex gap-2 items-end">
         <div className="flex-1">
-          <Input label="Barcode / SKU" value={form.barcode} onChange={set("barcode")} placeholder="Optional" />
+          <Input label={t("barcodeSku", lang)} value={form.barcode} onChange={set("barcode")} placeholder={t("optional", lang)} />
         </div>
         <button
           type="button"
           onClick={() => setScanning(true)}
           className="mb-3 bg-[#F4F0FF] border border-[#E5DDFB] rounded-2xl px-3.5 py-3 text-[#1F124C] hover:bg-[#EAE3FF] active:scale-95 transition-all text-xs font-bold flex items-center gap-1.5"
         >
-          <QrCode size={16} className="text-[#6342D8]" /> Scan
+          <QrCode size={16} className="text-[#6342D8]" /> {t("scan", lang)}
         </button>
       </div>
       {scanning && (
@@ -67,7 +67,7 @@ function ItemForm({ initial, onSave, lang, suppliers }) {
         </Suspense>
       )}
       <Select
-        label="Preferred Supplier (optional)"
+        label={t("preferredSupplier", lang)}
         value={form.preferredSupplier}
         onChange={set("preferredSupplier")}
         options={["", ...suppliers.map((s) => s.name)]}
@@ -100,18 +100,18 @@ function SellForm({ item, onSell, lang }) {
       <div className="bg-[#F4F0FF] border border-[#E5DDFB] rounded-2xl p-3.5 mb-4 flex items-center justify-between">
         <div>
           <p className="font-display font-extrabold text-[#1F124C] text-base">{item.itemName}</p>
-          <p className="text-xs text-[#7B7296]">{item.category} • {item.quantity} in stock</p>
+          <p className="text-xs text-[#7B7296]">{tl(item.category, lang)} • {item.quantity} {t("inStockAvailable", lang)}</p>
         </div>
         <span className="font-display font-extrabold text-lg text-[#1F124C] tabular-nums">
           {formatINR(lineTotal)}
         </span>
       </div>
       <div className="grid grid-cols-2 gap-2.5">
-        <Input label="Quantity" type="number" value={qty} onChange={(e) => setQty(e.target.value)} required min="1" max={item.quantity} />
-        <Input label="Sale Price (₹)" type="number" value={price} onChange={(e) => setPrice(e.target.value)} required min="0" />
+        <Input label={t("quantity", lang)} type="number" value={qty} onChange={(e) => setQty(e.target.value)} required min="1" max={item.quantity} />
+        <Input label={`${t("salePrice", lang)} (₹)`} type="number" value={price} onChange={(e) => setPrice(e.target.value)} required min="0" />
       </div>
-      <Input label="Customer Name (optional)" value={customerName} onChange={(e) => setCustomerName(e.target.value)} />
-      <Input label="Phone (optional)" value={phone} onChange={(e) => setPhone(e.target.value)} />
+      <Input label={t("customerNameOptional", lang)} value={customerName} onChange={(e) => setCustomerName(e.target.value)} />
+      <Input label={t("phoneOptional", lang)} value={phone} onChange={(e) => setPhone(e.target.value)} />
       {sellError && <p className="text-rose-600 text-xs mb-3 font-medium">{sellError}</p>}
       <BigButton type="submit" variant="lavender" className="flex items-center justify-center gap-2">
         <ShoppingBag size={16} />
@@ -258,7 +258,7 @@ export default function Inventory() {
               <AlertTriangle size={17} />
             </div>
             <p className="text-xs sm:text-sm text-amber-900 flex-1 font-medium">
-              <span className="font-bold">{lowStock.length}</span> items low on stock — tap for reorder list
+              <span className="font-bold">{lowStock.length}</span> {t("lowStockBanner", lang)}
             </p>
           </button>
         )}
@@ -266,12 +266,12 @@ export default function Inventory() {
         {/* Search Pill + Action Circle Buttons */}
         <div className="flex gap-2 items-center">
           <div className="flex-1 min-w-0 relative">
-            <Search size={16} className="absolute left-4 top-1/2 -translate-y-1/2 text-[#7B7296]" />
+            <Search size={16} className="absolute start-4 top-1/2 -translate-y-1/2 text-[#7B7296]" />
             <input
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder={`${t("search", lang)} items or barcode…`}
-              className="w-full pl-10 pr-4 py-3 bg-[#F4F0FF] border border-[#E5DDFB] rounded-full text-sm text-[#1F124C] placeholder:text-[#9A90B8] focus:outline-none focus:ring-2 focus:ring-[#6342D8]/30"
+              placeholder={t("searchInventoryPlaceholder", lang)}
+              className="w-full ps-10 pe-4 py-3 bg-[#F4F0FF] border border-[#E5DDFB] rounded-full text-sm text-[#1F124C] placeholder:text-[#9A90B8] focus:outline-none focus:ring-2 focus:ring-[#6342D8]/30"
             />
           </div>
           <button
@@ -315,7 +315,7 @@ export default function Inventory() {
                   : "bg-white border border-[#E2DCF8] text-[#1F124C] hover:bg-[#F4F0FF]"
               }`}
             >
-              {c}
+              {tl(c, lang)}
             </button>
           ))}
         </div>
@@ -344,14 +344,14 @@ export default function Inventory() {
                   <div>
                     <div className="flex items-start justify-between gap-1.5 mb-2">
                       <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-white text-[#7B7296] truncate">
-                        {item.category === "Spare Part" ? "Part" : "Accessory"}
+                        {item.category === "Spare Part" ? t("partShort", lang) : tl(item.category, lang)}
                       </span>
                       <span
                         className={`text-[11px] font-bold px-2 py-0.5 rounded-full tabular-nums shrink-0 ${
                           isLow ? "bg-rose-100 text-rose-700" : "bg-white text-[#1F124C]"
                         }`}
                       >
-                        {item.quantity} left
+                        {item.quantity} {t("inStockCount", lang)}
                       </span>
                     </div>
 
@@ -372,7 +372,7 @@ export default function Inventory() {
                       </p>
                       {isOwner && (
                         <p className="text-[10px] text-[#7B7296] tabular-nums">
-                          Cost {formatINR(item.costPrice)}
+                          {t("cost", lang)} {formatINR(item.costPrice)}
                         </p>
                       )}
                     </div>
@@ -411,7 +411,7 @@ export default function Inventory() {
       <Modal
         open={modal === "add" || modal === "edit"}
         onClose={() => { setModal(null); setSelected(null); }}
-        title={modal === "edit" ? "Edit Item" : t("addItem", lang)}
+        title={modal === "edit" ? t("editItem", lang) : t("addItem", lang)}
       >
         <ItemForm initial={selected} onSave={handleSave} lang={lang} suppliers={suppliers} />
       </Modal>
@@ -419,14 +419,14 @@ export default function Inventory() {
       <Modal
         open={modal === "sell"}
         onClose={() => { setModal(null); setSelected(null); }}
-        title={selected ? "Sell Item" : "Quick Sell — Pick an Item"}
+        title={selected ? t("sellItem", lang) : t("quickSellPick", lang)}
       >
         {selected ? (
           <SellForm item={selected} onSell={handleSell} lang={lang} />
         ) : (
           <div className="space-y-2 max-h-80 overflow-y-auto">
             {items.filter((i) => Number(i.quantity) > 0).length === 0 ? (
-              <p className="text-sm text-[#7B7296] text-center py-6">No in-stock items available to sell.</p>
+              <p className="text-sm text-[#7B7296] text-center py-6">{t("noInStockItems", lang)}</p>
             ) : (
               items
                 .filter((i) => Number(i.quantity) > 0)
@@ -438,7 +438,7 @@ export default function Inventory() {
                   >
                     <div>
                       <p className="font-display font-bold text-sm text-[#1F124C]">{item.itemName}</p>
-                      <p className="text-xs text-[#7B7296]">{item.quantity} in stock</p>
+                      <p className="text-xs text-[#7B7296]">{item.quantity} {t("inStockAvailable", lang)}</p>
                     </div>
                     <span className="font-display font-bold text-sm text-[#6342D8] tabular-nums">
                       {formatINR(item.sellingPrice)}
@@ -450,7 +450,7 @@ export default function Inventory() {
         )}
       </Modal>
 
-      <Modal open={reorderOpen} onClose={() => setReorderOpen(false)} title="Reorder List">
+      <Modal open={reorderOpen} onClose={() => setReorderOpen(false)} title={t("reorderList", lang)}>
         <div className="space-y-3">
           {Object.entries(reorderGroups).map(([supplierName, groupItems]) => {
             const supplier = suppliers.find((s) => s.name === supplierName);
@@ -467,7 +467,7 @@ export default function Inventory() {
                       onClick={() => openExternal(waLink)}
                       className="text-xs font-bold text-white bg-emerald-500 rounded-full px-3 py-1.5 hover:bg-emerald-600 active:scale-95 transition-all"
                     >
-                      💬 Send List
+                      💬 {t("sendList", lang)}
                     </button>
                   )}
                 </div>
@@ -475,9 +475,9 @@ export default function Inventory() {
                   {groupItems.map((item) => (
                     <div key={item.id} className="flex justify-between text-xs bg-white rounded-xl px-3 py-2">
                       <span className="text-[#1F124C] font-medium">
-                        {item.itemName} <span className="text-[#7B7296]">({item.quantity} left)</span>
+                        {item.itemName} <span className="text-[#7B7296]">({item.quantity} {t("inStockCount", lang)})</span>
                       </span>
-                      <span className="font-bold text-amber-700">order {reorderQty(item)}</span>
+                      <span className="font-bold text-amber-700">{t("orderWord", lang)} {reorderQty(item)}</span>
                     </div>
                   ))}
                 </div>
@@ -500,8 +500,8 @@ export default function Inventory() {
         open={!!deleteId}
         onClose={() => setDeleteId(null)}
         onConfirm={handleDelete}
-        title="Delete Item?"
-        message="Are you sure you want to delete this inventory item? This action cannot be undone."
+        title={t("confirmDelete", lang)}
+        message={t("deleteConfirmMsg", lang)}
       />
     </PageWrapper>
   );

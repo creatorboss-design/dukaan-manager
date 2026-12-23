@@ -103,14 +103,14 @@ export default function Dashboard() {
   }, [inventorySales]);
 
   const busiestDays = useMemo(() => {
-    const dayNames = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+    const dayKeys = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"];
     const counts = [0, 0, 0, 0, 0, 0, 0];
     repairs.forEach((r) => {
       const date = r.createdAt?.toDate?.();
       if (date) counts[date.getDay()]++;
     });
-    return dayNames.map((name, i) => ({ name, count: counts[i] })).sort((a, b) => b.count - a.count);
-  }, [repairs]);
+    return dayKeys.map((key, i) => ({ key, name: t(key, lang), count: counts[i] })).sort((a, b) => b.count - a.count);
+  }, [repairs, lang]);
 
   const warrantyReminders = useMemo(() => {
     const now = new Date();
@@ -136,9 +136,9 @@ export default function Dashboard() {
         {/* Greeting + quick directory pills */}
         <div className="flex flex-wrap items-center justify-between gap-2.5">
           <div className="min-w-0">
-            <p className="text-xs text-[#7B7296] font-medium">Welcome back</p>
+            <p className="text-xs text-[#7B7296] font-medium">{t("welcomeBack", lang)}</p>
             <h2 className="font-display text-lg sm:text-xl font-extrabold text-[#1F124C] leading-tight break-words">
-              {userProfile?.name || "User"} 👋
+              {userProfile?.name || t("user", lang)} 👋
             </h2>
           </div>
           <div className="flex items-center gap-2 shrink-0">
@@ -178,7 +178,7 @@ export default function Dashboard() {
             >
               <div className="flex items-center justify-between mb-3">
                 <span className="inline-flex items-center gap-1.5 bg-white/20 backdrop-blur-md border border-white/25 rounded-full px-3 py-1 text-[11px] font-bold tracking-wide">
-                  <Sparkles size={12} /> TODAY&apos;S INCOME
+                  <Sparkles size={12} /> {t("todaysIncome", lang)}
                 </span>
                 <span className="w-8 h-8 rounded-full bg-white/20 flex items-center justify-center">
                   <ArrowUpRight size={16} />
@@ -187,7 +187,7 @@ export default function Dashboard() {
               <p className="font-display text-3xl sm:text-4xl font-extrabold tabular-nums tracking-tight">
                 {formatINR(stats.todayIncome)}
               </p>
-              <p className="text-white/75 text-xs mt-1">Tap to open Cash Book & Udhaar</p>
+              <p className="text-white/75 text-xs mt-1">{t("tapCashbook", lang)}</p>
             </Link>
 
             <div className="grid grid-cols-2 gap-3">
@@ -202,7 +202,7 @@ export default function Dashboard() {
                 </div>
                 <div className="min-w-0">
                   <p className="font-display text-xs font-extrabold truncate">{t("analytics", lang)}</p>
-                  <p className="text-[10px] text-[#C5B9EE] truncate">Dukaan &amp; Team</p>
+                  <p className="text-[10px] text-[#C5B9EE] truncate">{t("dukaanAndTeam", lang)}</p>
                 </div>
               </Link>
               <Link
@@ -216,7 +216,7 @@ export default function Dashboard() {
                 </div>
                 <div className="min-w-0">
                   <p className="font-display text-xs font-extrabold truncate">{t("sales", lang)}</p>
-                  <p className="text-[10px] text-[#4C2E9C] truncate">All shop sales</p>
+                  <p className="text-[10px] text-[#4C2E9C] truncate">{t("allShopSales", lang)}</p>
                 </div>
               </Link>
             </div>
@@ -227,7 +227,7 @@ export default function Dashboard() {
         <div className="grid grid-cols-2 gap-3">
           <StatCard
             icon={Wrench}
-            label="Active Jobs"
+            label={t("activeJobs", lang)}
             value={stats.activeJobs}
             accentBg="bg-white"
             accentText="text-[#6342D8]"
@@ -235,7 +235,7 @@ export default function Dashboard() {
           />
           <StatCard
             icon={Clock}
-            label="Ready Jobs"
+            label={t("readyJobs", lang)}
             value={stats.readyJobs}
             accentBg="bg-emerald-50"
             accentText="text-emerald-600"
@@ -264,7 +264,7 @@ export default function Dashboard() {
         {warrantyReminders.length > 0 && (
           <div className="bg-[#F4F0FF] border border-[#E5DDFB] rounded-3xl p-4">
             <h2 className="font-display font-bold text-sm text-[#1F124C] mb-3 flex items-center gap-2">
-              ⏰ Warranty Ending Soon
+              ⏰ {t("warrantyEndingSoon", lang)}
             </h2>
             <div className="space-y-2">
               {warrantyReminders.map((r) => {
@@ -280,7 +280,7 @@ export default function Dashboard() {
                     <div className="min-w-0 pr-2">
                       <p className="text-sm font-bold text-[#1F124C] truncate">{r.customerName}</p>
                       <p className="text-xs text-[#7B7296] truncate">
-                        {r.brand} {r.deviceModel} • ends {r.expiryDate.toLocaleDateString("en-IN")}
+                        {r.brand} {r.deviceModel} • {t("ends", lang)} {r.expiryDate.toLocaleDateString("en-IN")}
                       </p>
                     </div>
                     {waLink && (
@@ -288,7 +288,7 @@ export default function Dashboard() {
                         onClick={() => openExternal(waLink)}
                         className="text-xs font-bold text-white bg-emerald-500 rounded-full px-3.5 py-1.5 hover:bg-emerald-600 active:scale-95 transition-all whitespace-nowrap"
                       >
-                        💬 Remind
+                        💬 {t("remind", lang)}
                       </button>
                     )}
                   </div>
@@ -300,7 +300,7 @@ export default function Dashboard() {
 
         {/* Quick Actions */}
         <div>
-          <h2 className="font-display text-base font-extrabold text-[#1F124C] mb-3">Quick Actions</h2>
+          <h2 className="font-display text-base font-extrabold text-[#1F124C] mb-3">{t("quickActions", lang)}</h2>
           <div className="grid grid-cols-2 gap-3">
             <Link
               to="/repairs?new=1"
@@ -314,7 +314,7 @@ export default function Dashboard() {
               className="min-w-0 bg-[#CBB9FC] text-[#1F124C] rounded-3xl p-3.5 sm:p-4 flex items-center gap-2.5 sm:gap-3 shadow-xs hover:bg-[#BCA5FA] active:scale-[0.98] transition-all"
             >
               <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-2xl bg-white flex items-center justify-center text-base sm:text-lg shrink-0">📦</div>
-              <span className="font-display text-xs sm:text-sm font-bold leading-tight">Quick Sell</span>
+              <span className="font-display text-xs sm:text-sm font-bold leading-tight">{t("quickSell", lang)}</span>
             </Link>
             <Link
               to="/cashbook?expense=1"
@@ -328,7 +328,7 @@ export default function Dashboard() {
               className="min-w-0 bg-[#F4F0FF] border border-[#E5DDFB] text-[#1F124C] rounded-3xl p-3.5 sm:p-4 flex items-center gap-2.5 sm:gap-3 hover:bg-[#EAE3FF] active:scale-[0.98] transition-all"
             >
               <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-2xl bg-white flex items-center justify-center text-base sm:text-lg shrink-0">📱</div>
-              <span className="font-display text-xs sm:text-sm font-bold leading-tight">Add Phone</span>
+              <span className="font-display text-xs sm:text-sm font-bold leading-tight">{t("addPhone", lang)}</span>
             </Link>
           </div>
         </div>
@@ -369,10 +369,10 @@ export default function Dashboard() {
         <div className="grid sm:grid-cols-2 gap-3">
           <div className="bg-[#F4F0FF] border border-[#E5DDFB] rounded-3xl p-4">
             <h2 className="font-display text-sm font-extrabold text-[#1F124C] mb-3 flex items-center gap-2">
-              <Package size={16} className="text-[#6342D8]" /> 🏆 Best-Selling
+              <Package size={16} className="text-[#6342D8]" /> 🏆 {t("bestSelling", lang)}
             </h2>
             {topSellingItems.length === 0 ? (
-              <p className="text-xs text-[#7B7296]">No sales recorded yet.</p>
+              <p className="text-xs text-[#7B7296]">{t("noSalesYet", lang)}</p>
             ) : (
               <div className="space-y-1.5">
                 {topSellingItems.map(([name, qty]) => (
@@ -381,7 +381,7 @@ export default function Dashboard() {
                     className="flex justify-between items-center text-xs bg-white rounded-2xl px-3 py-2 border border-[#ECE6FC]"
                   >
                     <span className="text-[#1F124C] font-medium truncate pr-2">{name}</span>
-                    <span className="font-bold text-[#6342D8] shrink-0 tabular-nums">{qty} sold</span>
+                    <span className="font-bold text-[#6342D8] shrink-0 tabular-nums">{qty} {t("sold", lang)}</span>
                   </div>
                 ))}
               </div>
@@ -390,20 +390,20 @@ export default function Dashboard() {
 
           <div className="bg-[#F4F0FF] border border-[#E5DDFB] rounded-3xl p-4">
             <h2 className="font-display text-sm font-extrabold text-[#1F124C] mb-3 flex items-center gap-2">
-              <BookOpen size={16} className="text-[#6342D8]" /> 📅 Busiest Days
+              <BookOpen size={16} className="text-[#6342D8]" /> 📅 {t("busiestDays", lang)}
             </h2>
             {repairs.length === 0 ? (
-              <p className="text-xs text-[#7B7296]">No repair data yet.</p>
+              <p className="text-xs text-[#7B7296]">{t("noRepairDataYet", lang)}</p>
             ) : (
               <div className="space-y-1.5">
                 {busiestDays.slice(0, 5).map((d) => (
                   <div
-                    key={d.name}
+                    key={d.key}
                     className="flex justify-between items-center text-xs bg-white rounded-2xl px-3 py-2 border border-[#ECE6FC]"
                   >
                     <span className="text-[#1F124C] font-medium">{d.name}</span>
                     <span className="font-bold text-[#1F124C] tabular-nums">
-                      {d.count} job{d.count !== 1 ? "s" : ""}
+                      {d.count} {d.count === 1 ? t("job", lang) : t("jobs", lang)}
                     </span>
                   </div>
                 ))}

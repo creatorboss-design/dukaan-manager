@@ -2,13 +2,13 @@ import { useState, useMemo } from "react";
 import { formatINR } from "../utils/formatCurrency";
 import { useCollection } from "../hooks/useFirestore";
 import { useApp } from "../contexts/AppContext";
-import { t } from "../utils/translations";
+import { t, tl } from "../utils/translations";
 import PageWrapper from "../components/layout/PageWrapper";
 import Modal from "../components/shared/Modal";
 import StatusBadge from "../components/shared/StatusBadge";
 import { Search, ShieldCheck, ShieldX, Wrench, Package, Smartphone } from "lucide-react";
 
-function WarrantyStatus({ repair }) {
+function WarrantyStatus({ repair, lang }) {
   if (!repair.warrantyDays || !repair.deliveredAt) return null;
   const deliveredDate = repair.deliveredAt?.toDate?.() || new Date();
   const expiryDate = new Date(deliveredDate);
@@ -17,7 +17,7 @@ function WarrantyStatus({ repair }) {
   return (
     <div className={`flex items-center gap-1 text-[11px] font-semibold mt-1.5 ${valid ? "text-emerald-600" : "text-rose-500"}`}>
       {valid ? <ShieldCheck size={13} /> : <ShieldX size={13} />}
-      {valid ? `Warranty valid till ${expiryDate.toLocaleDateString("en-IN")}` : "Warranty expired"}
+      {valid ? `${t("warrantyValidTill", lang)} ${expiryDate.toLocaleDateString("en-IN")}` : t("warrantyExpired", lang)}
     </div>
   );
 }
@@ -79,16 +79,16 @@ export default function Customers() {
     <PageWrapper title={t("customers", lang)}>
       <div className="pt-2 space-y-4">
         <div className="relative">
-          <Search size={16} className="absolute left-4 top-1/2 -translate-y-1/2 text-[#7B7296]" />
+          <Search size={16} className="absolute start-4 top-1/2 -translate-y-1/2 text-[#7B7296]" />
           <input
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder={`${t("search", lang)} name or phone…`}
-            className="w-full pl-10 pr-4 py-3 bg-[#F4F0FF] border border-[#E5DDFB] rounded-full text-sm text-[#1F124C] placeholder:text-[#9A90B8] focus:outline-none focus:ring-2 focus:ring-[#6342D8]/30"
+            placeholder={t("searchCustomersPlaceholder", lang)}
+            className="w-full ps-10 pe-4 py-3 bg-[#F4F0FF] border border-[#E5DDFB] rounded-full text-sm text-[#1F124C] placeholder:text-[#9A90B8] focus:outline-none focus:ring-2 focus:ring-[#6342D8]/30"
           />
         </div>
 
-        <p className="text-xs font-semibold text-[#7B7296] px-1">{customers.length} customers</p>
+        <p className="text-xs font-semibold text-[#7B7296] px-1">{customers.length} {t("customers", lang)}</p>
 
         <div className="space-y-2.5">
           {filtered.map((c) => {
@@ -101,11 +101,11 @@ export default function Customers() {
               >
                 <div className="flex justify-between items-start gap-2">
                   <div>
-                    <p className="font-display font-extrabold text-[#1F124C] text-base">{c.name || "Unknown"}</p>
+                    <p className="font-display font-extrabold text-[#1F124C] text-base">{c.name || t("unknown", lang)}</p>
                     <p className="text-xs text-[#7B7296] mt-0.5">{c.phone}</p>
                   </div>
                   <span className="bg-[#CBB9FC] text-[#1F124C] text-[11px] font-bold px-3 py-1 rounded-full shrink-0">
-                    {totalInteractions(c)} visits
+                    {totalInteractions(c)} {t("visits", lang)}
                   </span>
                 </div>
                 <div className="flex flex-wrap items-center gap-3 mt-2.5">
@@ -127,7 +127,7 @@ export default function Customers() {
                 </div>
                 {lastRepair && (
                   <p className="text-xs text-[#7B7296] mt-2">
-                    Last repair: <strong className="text-[#1F124C]">{lastRepair.issue}</strong> • {lastRepair.status}
+                    {t("lastRepair", lang)}: <strong className="text-[#1F124C]">{lastRepair.issue}</strong> • {tl(lastRepair.status, lang)}
                   </p>
                 )}
               </button>
@@ -140,21 +140,21 @@ export default function Customers() {
             <div className="w-14 h-14 rounded-2xl bg-white flex items-center justify-center text-3xl mx-auto mb-3 shadow-xs">
               👥
             </div>
-            <p className="font-display font-bold text-[#1F124C] text-sm">No customers yet</p>
+            <p className="font-display font-bold text-[#1F124C] text-sm">{t("noCustomersYet", lang)}</p>
             <p className="text-xs text-[#7B7296] mt-1">
-              Customers appear here automatically from repairs, sales, and phone purchases.
+              {t("customersAutoMsg", lang)}
             </p>
           </div>
         )}
       </div>
 
-      <Modal open={!!selected} onClose={() => setSelected(null)} title={selected?.name || "Customer"}>
+      <Modal open={!!selected} onClose={() => setSelected(null)} title={selected?.name || t("customer", lang)}>
         {selected && (
           <div className="space-y-4">
             <div className="bg-[#F4F0FF] border border-[#E5DDFB] rounded-2xl p-3.5 flex items-center justify-between">
               <p className="text-sm font-semibold text-[#1F124C]">📞 {selected.phone}</p>
               <span className="bg-[#1F124C] text-white text-xs font-bold px-3 py-1 rounded-full">
-                {totalInteractions(selected)} total
+                {totalInteractions(selected)} {t("total", lang)}
               </span>
             </div>
 
@@ -173,7 +173,7 @@ export default function Customers() {
                       <p className="text-xs text-[#7B7296]">
                         {r.issue} • <strong className="text-[#1F124C]">{formatINR(r.estimatedCost)}</strong>
                       </p>
-                      <WarrantyStatus repair={r} />
+                      <WarrantyStatus repair={r} lang={lang} />
                     </div>
                   ))}
                 </div>
@@ -183,17 +183,17 @@ export default function Customers() {
             {selectedSales.length > 0 && (
               <div>
                 <h3 className="font-display font-bold text-sm text-[#1F124C] mb-2 flex items-center gap-2">
-                  <Package size={15} className="text-[#6342D8]" /> Purchase History
+                  <Package size={15} className="text-[#6342D8]" /> {t("purchaseHistory", lang)}
                 </h3>
                 <div className="space-y-2">
                   {selectedSales.map((s) => (
                     <div key={s.id} className="bg-[#F8F6FF] border border-[#E5DDFB] rounded-2xl p-3 flex justify-between items-center">
                       <div>
                         <p className="font-display font-bold text-[#1F124C] text-sm">{s.itemName}</p>
-                        <p className="text-xs text-[#7B7296]">{formatINR(s.salePrice)} each</p>
+                        <p className="text-xs text-[#7B7296]">{formatINR(s.salePrice)} {t("each", lang)}</p>
                       </div>
                       <span className="text-xs font-bold bg-[#EAE3FF] text-[#1F124C] px-2.5 py-1 rounded-full">
-                        Qty {s.quantitySold}
+                        {t("qty", lang)} {s.quantitySold}
                       </span>
                     </div>
                   ))}
@@ -204,14 +204,14 @@ export default function Customers() {
             {selectedPhoneSales.length > 0 && (
               <div>
                 <h3 className="font-display font-bold text-sm text-[#1F124C] mb-2 flex items-center gap-2">
-                  <Smartphone size={15} className="text-[#6342D8]" /> Phones Purchased
+                  <Smartphone size={15} className="text-[#6342D8]" /> {t("phonesPurchased", lang)}
                 </h3>
                 <div className="space-y-2">
                   {selectedPhoneSales.map((p) => (
                     <div key={p.id} className="bg-[#F8F6FF] border border-[#E5DDFB] rounded-2xl p-3 flex justify-between items-center">
                       <div>
                         <p className="font-display font-bold text-[#1F124C] text-sm">{p.brand} {p.model}</p>
-                        <p className="text-xs text-[#7B7296]">{p.condition}</p>
+                        <p className="text-xs text-[#7B7296]">{tl(p.condition, lang)}</p>
                       </div>
                       <span className="font-display font-bold text-sm text-[#1F124C] tabular-nums">
                         {formatINR(p.salePrice)}
