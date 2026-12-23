@@ -197,7 +197,7 @@ export default function Sales() {
       <div className="pt-2 space-y-4">
         {/* Search + CSV Export */}
         <div className="flex gap-2 items-center">
-          <div className="flex-1 relative">
+          <div className="flex-1 min-w-0 relative">
             <Search size={16} className="absolute left-4 top-1/2 -translate-y-1/2 text-[#7B7296]" />
             <input
               value={search}
@@ -273,13 +273,13 @@ export default function Sales() {
             {formatINR(summary.totalAmount)}
           </p>
           <div className="grid grid-cols-3 gap-2 mt-4 pt-3 border-t border-white/15 text-xs">
-            <div>
+            <div className="min-w-0">
               <p className="text-white/70">Items</p>
-              <p className="font-display font-bold tabular-nums">{formatINR(summary.itemsAmount)}</p>
+              <p className="font-display font-bold tabular-nums truncate">{formatINR(summary.itemsAmount)}</p>
             </div>
-            <div>
+            <div className="min-w-0">
               <p className="text-white/70">Phones</p>
-              <p className="font-display font-bold tabular-nums">{formatINR(summary.phonesAmount)}</p>
+              <p className="font-display font-bold tabular-nums truncate">{formatINR(summary.phonesAmount)}</p>
             </div>
             <div className="min-w-0">
               <p className="text-white/70">Top Seller</p>

@@ -1,4 +1,4 @@
-const CACHE_NAME = "dukaan-manager-v9";
+const CACHE_NAME = "dukaan-manager-v10";
 const STATIC_ASSETS = ["/", "/index.html", "/manifest.json", "/icon-192.png", "/icon-512.png"];
 
 self.addEventListener("install", (e) => {

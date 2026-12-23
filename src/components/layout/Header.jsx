@@ -84,7 +84,7 @@ export default function Header({ title }) {
   ];
 
   return (
-    <header className="sticky top-0 z-30 bg-[#EAE3FF]/95 backdrop-blur-md safe-area-pt">
+    <header className="sticky top-0 z-30 w-full bg-[#EAE3FF]/95 backdrop-blur-md safe-area-pt">
       <div className="max-w-2xl mx-auto flex items-center justify-between px-4 h-16 relative" ref={menuRef}>
         <div className="flex items-center gap-3 min-w-0">
           {isDashboard ? (

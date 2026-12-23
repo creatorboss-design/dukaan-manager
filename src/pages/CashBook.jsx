@@ -221,22 +221,22 @@ export default function CashBook() {
             </div>
 
             {isOwner && (
-              <div className="grid grid-cols-3 gap-2.5">
-                <div className="bg-emerald-50 border border-emerald-200 rounded-3xl p-3.5 text-center">
+              <div className="grid grid-cols-3 gap-2">
+                <div className="min-w-0 bg-emerald-50 border border-emerald-200 rounded-3xl p-3 text-center">
                   <p className="text-[11px] text-emerald-700 font-semibold">Income</p>
-                  <p className="font-display text-base sm:text-lg font-extrabold text-emerald-800 tabular-nums mt-0.5">
+                  <p className="font-display text-sm sm:text-lg font-extrabold text-emerald-800 tabular-nums mt-0.5 truncate">
                     {formatINR(totals.income)}
                   </p>
                 </div>
-                <div className="bg-rose-50 border border-rose-200 rounded-3xl p-3.5 text-center">
+                <div className="min-w-0 bg-rose-50 border border-rose-200 rounded-3xl p-3 text-center">
                   <p className="text-[11px] text-rose-700 font-semibold">Expense</p>
-                  <p className="font-display text-base sm:text-lg font-extrabold text-rose-700 tabular-nums mt-0.5">
+                  <p className="font-display text-sm sm:text-lg font-extrabold text-rose-700 tabular-nums mt-0.5 truncate">
                     {formatINR(totals.expense)}
                   </p>
                 </div>
-                <div className={`rounded-3xl p-3.5 text-center border ${totals.profit >= 0 ? "bg-[#F4F0FF] border-[#E5DDFB]" : "bg-amber-50 border-amber-200"}`}>
+                <div className={`min-w-0 rounded-3xl p-3 text-center border ${totals.profit >= 0 ? "bg-[#F4F0FF] border-[#E5DDFB]" : "bg-amber-50 border-amber-200"}`}>
                   <p className={`text-[11px] font-semibold ${totals.profit >= 0 ? "text-[#6342D8]" : "text-amber-700"}`}>Profit</p>
-                  <p className={`font-display text-base sm:text-lg font-extrabold tabular-nums mt-0.5 ${totals.profit >= 0 ? "text-[#1F124C]" : "text-amber-800"}`}>
+                  <p className={`font-display text-sm sm:text-lg font-extrabold tabular-nums mt-0.5 truncate ${totals.profit >= 0 ? "text-[#1F124C]" : "text-amber-800"}`}>
                     {formatINR(totals.profit)}
                   </p>
                 </div>

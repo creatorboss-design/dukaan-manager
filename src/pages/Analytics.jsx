@@ -306,7 +306,7 @@ export default function Analytics() {
 
             {/* 2x2 Operational KPIs */}
             <div className="grid grid-cols-2 gap-3">
-              <Link to="/repairs" className="bg-[#F4F0FF] border border-[#E5DDFB] rounded-3xl p-4 hover:shadow-md transition-all">
+              <Link to="/repairs" className="min-w-0 bg-[#F4F0FF] border border-[#E5DDFB] rounded-3xl p-3.5 sm:p-4 hover:shadow-md transition-all">
                 <div className="flex items-center justify-between mb-2">
                   <div className="w-9 h-9 rounded-2xl bg-white flex items-center justify-center text-[#6342D8]">
                     <Wrench size={17} />
@@ -322,7 +322,7 @@ export default function Analytics() {
                 </p>
               </Link>
 
-              <Link to="/sales" className="bg-[#F4F0FF] border border-[#E5DDFB] rounded-3xl p-4 hover:shadow-md transition-all">
+              <Link to="/sales" className="min-w-0 bg-[#F4F0FF] border border-[#E5DDFB] rounded-3xl p-3.5 sm:p-4 hover:shadow-md transition-all">
                 <div className="flex items-center justify-between mb-2">
                   <div className="w-9 h-9 rounded-2xl bg-white flex items-center justify-center text-emerald-600">
                     <Package size={17} />
@@ -338,7 +338,7 @@ export default function Analytics() {
                 </p>
               </Link>
 
-              <Link to="/phones" className="bg-[#F4F0FF] border border-[#E5DDFB] rounded-3xl p-4 hover:shadow-md transition-all">
+              <Link to="/phones" className="min-w-0 bg-[#F4F0FF] border border-[#E5DDFB] rounded-3xl p-3.5 sm:p-4 hover:shadow-md transition-all">
                 <div className="flex items-center justify-between mb-2">
                   <div className="w-9 h-9 rounded-2xl bg-white flex items-center justify-center text-[#1F124C]">
                     <Smartphone size={17} />
@@ -354,7 +354,7 @@ export default function Analytics() {
                 </p>
               </Link>
 
-              <Link to="/inventory" className="bg-[#F4F0FF] border border-[#E5DDFB] rounded-3xl p-4 hover:shadow-md transition-all">
+              <Link to="/inventory" className="min-w-0 bg-[#F4F0FF] border border-[#E5DDFB] rounded-3xl p-3.5 sm:p-4 hover:shadow-md transition-all">
                 <div className="flex items-center justify-between mb-2">
                   <div className="w-9 h-9 rounded-2xl bg-white flex items-center justify-center text-amber-600">
                     <AlertTriangle size={17} />

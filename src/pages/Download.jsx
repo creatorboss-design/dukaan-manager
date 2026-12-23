@@ -11,7 +11,7 @@ const FALLBACK_DOWNLOADS = [
     label: "Windows",
     icon: "💻",
     ext: ".exe",
-    url: `${RELEASE_BASE}/Dukaan.Manager-1.1.5.Setup.exe`,
+    url: `${RELEASE_BASE}/Dukaan.Manager-1.1.6.Setup.exe`,
     note: "Windows 10 & above · 64-bit",
     badge: "Free",
   },
@@ -20,7 +20,7 @@ const FALLBACK_DOWNLOADS = [
     label: "Linux",
     icon: "🐧",
     ext: ".deb",
-    url: `${RELEASE_BASE}/dukaan-manager_1.1.5_amd64.deb`,
+    url: `${RELEASE_BASE}/dukaan-manager_1.1.6_amd64.deb`,
     note: "Ubuntu, Debian & derivatives",
     badge: "Free",
   },
@@ -38,7 +38,7 @@ const FALLBACK_DOWNLOADS = [
 export default function Download() {
   const [copied, setCopied] = useState(false);
   const [downloads, setDownloads] = useState(FALLBACK_DOWNLOADS);
-  const [latestTag, setLatestTag] = useState("v1.1.5");
+  const [latestTag, setLatestTag] = useState("v1.1.6");
 
   useEffect(() => {
     let active = true;

@@ -134,24 +134,24 @@ export default function Dashboard() {
     <PageWrapper title={shopSettings.shopName}>
       <div className="pt-2 space-y-5">
         {/* Greeting + quick directory pills */}
-        <div className="flex items-center justify-between gap-2">
-          <div>
+        <div className="flex flex-wrap items-center justify-between gap-2.5">
+          <div className="min-w-0">
             <p className="text-xs text-[#7B7296] font-medium">Welcome back</p>
-            <h2 className="font-display text-xl font-extrabold text-[#1F124C] leading-tight">
+            <h2 className="font-display text-lg sm:text-xl font-extrabold text-[#1F124C] leading-tight break-words">
               {userProfile?.name || "User"} 👋
             </h2>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 shrink-0">
             <Link
               to="/phones"
-              className="px-3.5 py-2 rounded-full bg-[#F4F0FF] border border-[#E5DDFB] text-xs font-bold text-[#1F124C] flex items-center gap-1.5 hover:bg-[#EAE3FF] transition-colors"
+              className="px-3 py-1.5 rounded-full bg-[#F4F0FF] border border-[#E5DDFB] text-xs font-bold text-[#1F124C] flex items-center gap-1.5 hover:bg-[#EAE3FF] transition-colors"
             >
               <Smartphone size={14} className="text-[#6342D8]" />
               <span>{t("phones", lang)}</span>
             </Link>
             <Link
               to="/customers"
-              className="px-3.5 py-2 rounded-full bg-[#F4F0FF] border border-[#E5DDFB] text-xs font-bold text-[#1F124C] flex items-center gap-1.5 hover:bg-[#EAE3FF] transition-colors"
+              className="px-3 py-1.5 rounded-full bg-[#F4F0FF] border border-[#E5DDFB] text-xs font-bold text-[#1F124C] flex items-center gap-1.5 hover:bg-[#EAE3FF] transition-colors"
             >
               <Users size={14} className="text-[#6342D8]" />
               <span>{t("customers", lang)}</span>
@@ -195,7 +195,7 @@ export default function Dashboard() {
                 to="/analytics"
                 onPointerEnter={() => prefetchRoute("/analytics")}
                 onTouchStart={() => prefetchRoute("/analytics")}
-                className="bg-[#1F124C] text-white rounded-3xl p-3.5 flex items-center gap-3 shadow-sm hover:bg-[#311F73] active:scale-[0.98] transition-all"
+                className="min-w-0 bg-[#1F124C] text-white rounded-3xl p-3.5 flex items-center gap-2.5 shadow-sm hover:bg-[#311F73] active:scale-[0.98] transition-all"
               >
                 <div className="w-9 h-9 rounded-2xl bg-white/15 flex items-center justify-center shrink-0">
                   <BarChart3 size={17} className="text-[#CBB9FC]" />
@@ -209,14 +209,14 @@ export default function Dashboard() {
                 to="/sales"
                 onPointerEnter={() => prefetchRoute("/sales")}
                 onTouchStart={() => prefetchRoute("/sales")}
-                className="bg-[#CBB9FC] text-[#1F124C] rounded-3xl p-3.5 flex items-center gap-3 shadow-xs hover:bg-[#BCA5FA] active:scale-[0.98] transition-all"
+                className="min-w-0 bg-[#CBB9FC] text-[#1F124C] rounded-3xl p-3.5 flex items-center gap-2.5 shadow-xs hover:bg-[#BCA5FA] active:scale-[0.98] transition-all"
               >
                 <div className="w-9 h-9 rounded-2xl bg-white flex items-center justify-center shrink-0">
                   <ShoppingBag size={17} className="text-[#6342D8]" />
                 </div>
                 <div className="min-w-0">
                   <p className="font-display text-xs font-extrabold truncate">{t("sales", lang)}</p>
-                  <p className="text-[10px] text-[#4C2E9C] truncate">What, how much &amp; when</p>
+                  <p className="text-[10px] text-[#4C2E9C] truncate">All shop sales</p>
                 </div>
               </Link>
             </div>
@@ -304,31 +304,31 @@ export default function Dashboard() {
           <div className="grid grid-cols-2 gap-3">
             <Link
               to="/repairs?new=1"
-              className="bg-[#1F124C] text-white rounded-3xl p-4 flex items-center gap-3 shadow-md hover:bg-[#311F73] active:scale-[0.98] transition-all"
+              className="min-w-0 bg-[#1F124C] text-white rounded-3xl p-3.5 sm:p-4 flex items-center gap-2.5 sm:gap-3 shadow-md hover:bg-[#311F73] active:scale-[0.98] transition-all"
             >
-              <div className="w-10 h-10 rounded-2xl bg-white/15 flex items-center justify-center text-lg">🔧</div>
-              <span className="font-display text-sm font-bold">{t("newRepair", lang)}</span>
+              <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-2xl bg-white/15 flex items-center justify-center text-base sm:text-lg shrink-0">🔧</div>
+              <span className="font-display text-xs sm:text-sm font-bold leading-tight">{t("newRepair", lang)}</span>
             </Link>
             <Link
               to="/inventory?sell=1"
-              className="bg-[#CBB9FC] text-[#1F124C] rounded-3xl p-4 flex items-center gap-3 shadow-xs hover:bg-[#BCA5FA] active:scale-[0.98] transition-all"
+              className="min-w-0 bg-[#CBB9FC] text-[#1F124C] rounded-3xl p-3.5 sm:p-4 flex items-center gap-2.5 sm:gap-3 shadow-xs hover:bg-[#BCA5FA] active:scale-[0.98] transition-all"
             >
-              <div className="w-10 h-10 rounded-2xl bg-white flex items-center justify-center text-lg">📦</div>
-              <span className="font-display text-sm font-bold">Quick Sell</span>
+              <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-2xl bg-white flex items-center justify-center text-base sm:text-lg shrink-0">📦</div>
+              <span className="font-display text-xs sm:text-sm font-bold leading-tight">Quick Sell</span>
             </Link>
             <Link
               to="/cashbook?expense=1"
-              className="bg-[#F4F0FF] border border-[#E5DDFB] text-[#1F124C] rounded-3xl p-4 flex items-center gap-3 hover:bg-[#EAE3FF] active:scale-[0.98] transition-all"
+              className="min-w-0 bg-[#F4F0FF] border border-[#E5DDFB] text-[#1F124C] rounded-3xl p-3.5 sm:p-4 flex items-center gap-2.5 sm:gap-3 hover:bg-[#EAE3FF] active:scale-[0.98] transition-all"
             >
-              <div className="w-10 h-10 rounded-2xl bg-white flex items-center justify-center text-lg">💸</div>
-              <span className="font-display text-sm font-bold">{t("addExpense", lang)}</span>
+              <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-2xl bg-white flex items-center justify-center text-base sm:text-lg shrink-0">💸</div>
+              <span className="font-display text-xs sm:text-sm font-bold leading-tight">{t("addExpense", lang)}</span>
             </Link>
             <Link
               to="/phones?new=1"
-              className="bg-[#F4F0FF] border border-[#E5DDFB] text-[#1F124C] rounded-3xl p-4 flex items-center gap-3 hover:bg-[#EAE3FF] active:scale-[0.98] transition-all"
+              className="min-w-0 bg-[#F4F0FF] border border-[#E5DDFB] text-[#1F124C] rounded-3xl p-3.5 sm:p-4 flex items-center gap-2.5 sm:gap-3 hover:bg-[#EAE3FF] active:scale-[0.98] transition-all"
             >
-              <div className="w-10 h-10 rounded-2xl bg-white flex items-center justify-center text-lg">📱</div>
-              <span className="font-display text-sm font-bold">Add Phone</span>
+              <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-2xl bg-white flex items-center justify-center text-base sm:text-lg shrink-0">📱</div>
+              <span className="font-display text-xs sm:text-sm font-bold leading-tight">Add Phone</span>
             </Link>
           </div>
         </div>

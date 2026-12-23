@@ -265,7 +265,7 @@ export default function Inventory() {
 
         {/* Search Pill + Action Circle Buttons */}
         <div className="flex gap-2 items-center">
-          <div className="flex-1 relative">
+          <div className="flex-1 min-w-0 relative">
             <Search size={16} className="absolute left-4 top-1/2 -translate-y-1/2 text-[#7B7296]" />
             <input
               value={search}
@@ -337,7 +337,7 @@ export default function Inventory() {
               return (
                 <div
                   key={item.id}
-                  className={`bg-[#F4F0FF] rounded-3xl p-3.5 flex flex-col justify-between border transition-all duration-200 hover:shadow-md hover:-translate-y-0.5 cv-auto animate-card-reveal ${
+                  className={`min-w-0 bg-[#F4F0FF] rounded-3xl p-3 sm:p-3.5 flex flex-col justify-between border transition-all duration-200 hover:shadow-md hover:-translate-y-0.5 cv-auto animate-card-reveal ${
                     isLow ? "border-amber-300" : "border-[#E5DDFB]"
                   }`}
                 >
@@ -377,16 +377,16 @@ export default function Inventory() {
                       )}
                     </div>
 
-                    <div className="flex items-center gap-1.5">
+                    <div className="flex flex-wrap items-center gap-1.5">
                       <button
                         onClick={() => { setSelected(item); setModal("sell"); }}
-                        className="flex-1 bg-[#CBB9FC] hover:bg-[#BCA5FA] text-[#1F124C] font-display font-bold text-xs rounded-full py-2 px-3 active:scale-95 transition-all"
+                        className="flex-1 min-w-[44px] bg-[#CBB9FC] hover:bg-[#BCA5FA] text-[#1F124C] font-display font-bold text-[11px] sm:text-xs rounded-full py-1.5 sm:py-2 px-2 sm:px-3 active:scale-95 transition-all"
                       >
                         {t("sell", lang)}
                       </button>
                       <button
                         onClick={() => { setSelected(item); setModal("edit"); }}
-                        className="bg-white border border-[#E2DCF8] text-[#1F124C] text-xs font-semibold rounded-full py-2 px-2.5 hover:bg-[#EAE3FF] transition-colors"
+                        className="bg-white border border-[#E2DCF8] text-[#1F124C] text-[11px] sm:text-xs font-semibold rounded-full py-1.5 sm:py-2 px-2 sm:px-2.5 hover:bg-[#EAE3FF] transition-colors"
                       >
                         {t("edit", lang)}
                       </button>
@@ -394,7 +394,7 @@ export default function Inventory() {
                         <button
                           onClick={() => setDeleteId(item.id)}
                           aria-label="Delete item"
-                          className="bg-white border border-rose-200 text-rose-500 rounded-full p-2 hover:bg-rose-50 transition-colors"
+                          className="bg-white border border-rose-200 text-rose-500 rounded-full p-1.5 sm:p-2 hover:bg-rose-50 transition-colors shrink-0"
                         >
                           <Trash2 size={13} />
                         </button>

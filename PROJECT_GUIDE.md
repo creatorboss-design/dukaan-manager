@@ -7,7 +7,7 @@
 ## 1. Quick Project Facts
 
 - **App Name:** Dukaan Manager (Mobile Repair Shop Management PWA + Android + Desktop)
-- **Current Version:** `1.1.5` (Android `versionCode`: `7`)
+- **Current Version:** `1.1.6` (Android `versionCode`: `8`)
 - **Live Web App:** https://dukaan-manager-6c75b.web.app
 - **Firebase Project ID:** `dukaan-manager-6c75b`
 - **GitHub Repository:** `https://github.com/creatorboss-design/dukaan-manager.git`
@@ -182,6 +182,7 @@ Whenever updating the app for a new version (e.g., `X.Y.Z`, incrementing `versio
 
 ## 6. Version History (Recent Updates)
 
+- **v1.1.6 (`versionCode 8`)**: Fixed mobile horizontal overflow caused by long usernames in `Dashboard.jsx` greeting + added `overflow-x-clip`/`overflow-x-hidden` on `html`, `body`, `PageWrapper.jsx`, `min-w-0` across grid cards and search inputs (`Dashboard`, `Inventory`, `Repairs`, `Phones`, `CashBook`, `Analytics`, `Sales`) so every screen centers cleanly across all mobile/tablet/desktop viewports.
 - **v1.1.5 (`versionCode 7`)**: Added `PROJECT_GUIDE.md` runbook, bundled all `v1.1.4` audit bug fixes into a tagged GitHub Release (`Download.jsx` auto-resolution of `.exe`/`.deb`/`.apk`, `Settings.jsx` async sync + `inventory_sales` CSV export, `useCollection` `{ enabled }` option + clean `id`/`createdAt` stripping, direct-sold `Phones.jsx` cashbook logging, ₹0 `Repairs.jsx` estimated cost support, lint cleanups).
 - **v1.1.4 (`versionCode 6`)**: Fixed `suppliers` permission (`isShopMember` can read/create; `isShopOwner` can update/delete) + Edit/Clear Due UI in `CashBook.jsx`; added per-user attribution (`createdByUid`/`Name`, `updatedByUid`/`Name`); added Owner-only **Analytics** (`/analytics`) for Dukaan & Team Work and **Sales** (`/sales`) unified selling ledger.
 - **v1.1.3 (`versionCode 5`)**: Fixed modal clipping bug by portaling `Modal.jsx` and `BarcodeScanner.jsx` to `document.body`; removed `UpdateBanner` scroll overlap; fixed `Dashboard` and `BottomNav` label truncation.

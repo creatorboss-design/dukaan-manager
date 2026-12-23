@@ -32,6 +32,7 @@
 
 html {
   scroll-behavior: smooth;
+  overflow-x: clip;
 }
 
 body {
@@ -40,6 +41,7 @@ body {
   background-color: #EAE3FF;
   color: #1F124C;
   overscroll-behavior-y: contain;
+  overflow-x: clip;
 }
 
 h1, h2, h3, .font-display {

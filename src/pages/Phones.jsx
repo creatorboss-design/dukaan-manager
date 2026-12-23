@@ -160,7 +160,7 @@ export default function Phones() {
     <PageWrapper title={t("phones", lang)}>
       <div className="pt-2 space-y-4">
         <div className="flex gap-2 items-center">
-          <div className="flex-1 relative">
+          <div className="flex-1 min-w-0 relative">
             <Search size={16} className="absolute left-4 top-1/2 -translate-y-1/2 text-[#7B7296]" />
             <input
               value={search}

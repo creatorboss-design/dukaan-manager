@@ -1,7 +1,7 @@
 {
   "name": "dukaan-manager",
   "private": true,
-  "version": "1.1.5",
+  "version": "1.1.6",
   "description": "Dukaan Manager Desktop App",
   "author": "Creator Boss",
   "type": "module",
